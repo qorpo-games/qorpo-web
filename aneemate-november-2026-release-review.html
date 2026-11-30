@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AneeMate November 2026 Release Review | QORPO</title>
+<meta name="description" content="A dated review of AneeMate&#x27;s November release evidence: clearer controls, catching recovery and camp fixes, with future development kept separate.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/aneemate-november-2026-release-review">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AneeMate November Release Review: Controls, Catching and Camp">
+<meta property="og:description" content="A dated review of AneeMate&#x27;s November release evidence: clearer controls, catching recovery and camp fixes, with future development kept separate.">
+<meta property="og:url" content="https://qorpo.world/aneemate-november-2026-release-review">
+<meta property="og:image" content="https://qorpo.world/assets/blog/aneemate-november-2026-release-review/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AneeMate November Release Review: Controls, Catching and Camp">
+<meta name="twitter:description" content="A dated review of AneeMate&#x27;s November release evidence: clearer controls, catching recovery and camp fixes, with future development kept separate.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/aneemate-november-2026-release-review/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept artwork of Ginbu, Siorika and Mawag together on a cinematic island overlook, using their official creature identities.">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept artwork of Ginbu, Siorika and Mawag together on a cinematic island overlook, using their official creature identities."><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/aneemate-november-2026-release-review/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AneeMate November Release Review: Controls, Catching and Camp", "description": "A dated review of AneeMate's November release evidence: clearer controls, catching recovery and camp fixes, with future development kept separate.", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "inLanguage": "en", "wordCount": 1265, "mainEntityOfPage": "https://qorpo.world/aneemate-november-2026-release-review", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/aneemate-november-2026-release-review/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AneeMate November Release Review: Controls, Catching and Camp", "item": "https://qorpo.world/aneemate-november-2026-release-review"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    <a href="/#tamitos" style="--c1:var(--tm1);--c2:#5a3b8f">Tamitos<small>Our original IP</small></a>
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Studio</div><h1>AneeMate November Release Review: Controls, Catching and Camp</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>30 November 2026 · 6 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/aneemate-november-2026-release-review/hero-1280.webp" srcset="/assets/blog/aneemate-november-2026-release-review/hero-640.webp 640w, /assets/blog/aneemate-november-2026-release-review/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept artwork of Ginbu, Siorika and Mawag together on a cinematic island overlook, using their official creature identities." decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>AneeMate&#x27;s November release reports document practical changes to joining a session, reading controls, recovering interrupted catches and returning to camp. The clearest named release in the reviewed evidence is build 0.1.5-ce, confirmed by the studio on 6 November. Future mobile and Steam work belongs in a separate category from those released changes.</p>
+<p>This review covers 1 to 30 November 2026. Its public anchors are the <a href="https://aneemate.com/aneemate-dev-update-3-november-2026">3 November development update</a> and <a href="https://aneemate.com/aneemate-weekly-dev-report-6-november-2026">6 November weekly report</a>. We group their documented changes by player benefit rather than present a complete list of every source commit.</p>
+<h2>What the dates establish</h2>
+<p>The 3 November update describes changes available with that dated update. The 6 November report explicitly states that its covered changes are live in 0.1.5-ce. That is stronger release evidence than a feature name appearing in a development branch.</p>
+<p>We do not have a complete installable-build manifest for both the 1 November and 30 November boundaries. Accordingly, this is a review of verified release statements within that period, not a measured comparison of two installed builds or a claim that every listed feature first appeared during those exact dates.</p>
+<p>The distinction also prevents double counting. A weekly report can bring together work already discussed in an earlier update. The same improvement should not become two releases merely because it appears in two articles.</p>
+<h2>Getting into a shared session with fewer interruptions</h2>
+<p>The 3 November update addresses joining and sign-in problems, including cases where a joining player remained floating in the lobby or was launched into the sky. Its player-facing purpose is straightforward: reaching the shared adventure should not require working around an unexpected arrival state.</p>
+<p>The 6 November report adds another arrival detail: joining players can enter without waiting for the host&#x27;s trailer. That is a specific reported fix, not evidence that every possible connection or loading condition has been solved.</p>
+<p>For a returning pair of players, a useful check is the complete arrival sequence. Record the installed build, who hosts and what the joining player sees before and after entering. A successful host session alone does not establish the guest&#x27;s experience.</p>
+<p>This review did not execute that session. The suggested check explains how a player can relate a release note to an actual observation, while keeping the studio&#x27;s dated statement separate from a fresh independent test.</p>
+<h2>Controls that are easier to inspect and verify</h2>
+<p>The November controls work makes settings more explicit. The 6 November report describes a rebuilt key bindings page with action groups, conflict information, cancellation and reset choices.</p>
+<p>That matters because an action can have several points of failure: the player may not find the setting, may choose a conflicting key or may test a different action from the one they changed. Clear grouping and visible conflict information help make the next step understandable.</p>
+<p>The report also describes camera distance and height adjustments, a per-player auto-pickup choice and a repaired damage-number toggle. These are separate controls. They should not be collapsed into a broad claim that every interface preference now behaves identically on all hardware.</p>
+<p>A practical returning-player routine is to choose one setting, change it deliberately, test the action it controls and then confirm the result. Our <a href="/early-access-patch-notes-build-check">build-first patch-note guide</a> explains why the installed version belongs at the beginning of that routine.</p>
+<h2>Catching includes the interrupted attempt</h2>
+<p>A successful catch is only one part of the catching loop. The 6 November report also addresses capture slots remaining stuck after an interruption.</p>
+<p>Its listed recovery conditions include dying, switching body, opening a menu and the creature disappearing. The relevant benefit is being able to continue after an attempt ends unexpectedly, rather than wondering whether equipment remains blocked.</p>
+<p>These conditions should be read as distinct situations. Seeing one recover correctly does not prove all four paths were tested in the same session. A useful report names the interruption that actually happened and what became available afterwards.</p>
+<p>Our <a href="/aneemate-capture-slot-interruption-recovery">capture-slot recovery article</a> covers the engineering question behind that player experience. A state transition needs a clear ending as well as a successful start.</p>
+<h2>Camp work is about the return journey too</h2>
+<p>The 3 November report describes clearer builder hints and a message when resources are insufficient. It also reports placement and rotation fixes for shields and changes to plants underneath buildings.</p>
+<p>The 6 November report covers another kind of friction around the camp: duplicate campfires are cleaned up on loading, including in affected saves. It also describes production continuing into internal storage for Soda Pumps, cows and Bee Houses.</p>
+<p>These changes affect different decisions. A resource message helps explain why a placement did not complete. A storage behaviour affects when you return to collect. A save-load cleanup addresses what you find when you reopen the world.</p>
+<p>Treating them separately makes a returning-player check useful. Choose a familiar task, read its current prompt and observe the outcome. Do not assume that repeating an unsuccessful input gathers materials or resolves a different placement condition.</p>
+<h2>Elemental feedback connects one action to the next</h2>
+<p>The 6 November release report describes reactions between elemental states, including extinguishing burning and changing what follows a Wet target. It also documents distinct visual effects and callouts.</p>
+<p>The important design connection is readability. A reaction should help the player understand that the situation changed, rather than look like an unrelated flash after a hit.</p>
+<p>A returning player can inspect one sequence at a time and compare the visible state before and after. That is more informative than trying to infer every elemental rule from a crowded fight.</p>
+<p>This review does not add unverified damage formulas or claim to have measured a combat improvement. The detailed dated report remains the source for its listed reactions.</p>
+<h2>Released settings fixes are not universal performance results</h2>
+<p>The reports include PC settings and presentation work. The 6 November account says fullscreen choice is remembered and describes a Frame Generation persistence fix after window-mode or VSync changes on the specified hardware families.</p>
+<p>A persistence fix and a frame-rate result answer different questions. A setting remaining enabled does not establish the same performance on every PC, and the release statement is not a benchmark run.</p>
+<p>When comparing your own experience, preserve the resolution, route and relevant settings. Our <a href="/unreal-dynamic-resolution-comparison">dynamic resolution comparison guide</a> explains why changing the rendering conditions can obscure the cause of an apparent improvement.</p>
+<h2>What remains development rather than a new release claim</h2>
+<p>The 3 November update identifies mobile development and a Steam release target as future work. A target is not a confirmed launch date, and this review does not promote it into one at the end of the month.</p>
+<p>Likewise, later source activity can establish that development continued without proving that a particular change reached an installable production build. Our <a href="/prototype-vs-production-ready-game">prototype versus production evidence guide</a> explains that boundary.</p>
+<p>We do not infer player growth, revenue, stability gains or development savings from the number of commits. Those outcomes would require the relevant measurements and a defined comparison.</p>
+<h2>A useful next session</h2>
+<p>For a model returning-player session, choose one settings check, one familiar camp task and one interaction you can describe clearly. Note the installed build first, then record what changed and what remained uncertain.</p>
+<p>If something does not match the expected result, include the moments before it happened. A short repeatable description helps more than a general claim that the whole game is better or worse.</p>
+<p>Explore the <a href="https://store.epicgames.com/p/aneemate-896b7e">current AneeMate listing on Epic</a>, then <a href="/live">follow QORPO&#x27;s studio coverage</a> for future dated updates.</p>
+<h2>Sources and limits</h2>
+<p><a href="https://aneemate.com/aneemate-dev-update-3-november-2026">AneeMate update, 3 November 2026</a> and <a href="https://aneemate.com/aneemate-weekly-dev-report-6-november-2026">weekly report, 6 November 2026</a>, reviewed 30 November. No new gameplay session or performance benchmark was executed for this review.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/ai-unreal-tarray-removal-adjacent-items">AI-Assisted Unreal TArray Removal: Test Two Adjacent Matches</a></p><p><a href="/unreal-root-motion-mesh-capsule-check">Unreal Root Motion: Watch the Mesh and Capsule Together</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#tamitos">Tamitos</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
