@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal Texture Tiling, UVs and Mesh Scale | QORPO</title>
+<meta name="description" content="Separate geometry size from texture repetition in Unreal. Review UVs, tiling parameters and matching texture maps with a controlled material comparison.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/unreal-uv-tiling-mesh-scale-review">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="Unreal Texture Tiling: Check the UVs Before Scaling the Mesh Again">
+<meta property="og:description" content="Separate geometry size from texture repetition in Unreal. Review UVs, tiling parameters and matching texture maps with a controlled material comparison.">
+<meta property="og:url" content="https://qorpo.world/unreal-uv-tiling-mesh-scale-review">
+<meta property="og:image" content="https://qorpo.world/assets/blog/unreal-uv-tiling-mesh-scale-review/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="Unreal Texture Tiling: Check the UVs Before Scaling the Mesh Again">
+<meta name="twitter:description" content="Separate geometry size from texture repetition in Unreal. Review UVs, tiling parameters and matching texture maps with a controlled material comparison.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/unreal-uv-tiling-mesh-scale-review/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of QORPO&#x27;s orange masked character comparing coarse and fine tile patterns on equal-sized material panels">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of QORPO&#x27;s orange masked character comparing coarse and fine tile patterns on equal-sized material panels"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/unreal-uv-tiling-mesh-scale-review/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Unreal Texture Tiling: Check the UVs Before Scaling the Mesh Again", "description": "Separate geometry size from texture repetition in Unreal. Review UVs, tiling parameters and matching texture maps with a controlled material comparison.", "datePublished": "2026-12-02", "dateModified": "2026-12-02", "inLanguage": "en", "wordCount": 856, "mainEntityOfPage": "https://qorpo.world/unreal-uv-tiling-mesh-scale-review", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/unreal-uv-tiling-mesh-scale-review/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "Unreal Texture Tiling: Check the UVs Before Scaling the Mesh Again", "item": "https://qorpo.world/unreal-uv-tiling-mesh-scale-review"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    <a href="/#tamitos" style="--c1:var(--tm1);--c2:#5a3b8f">Tamitos<small>Our original IP</small></a>
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Game Development</div><h1>Unreal Texture Tiling: Check the UVs Before Scaling the Mesh Again</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>2 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/unreal-uv-tiling-mesh-scale-review/hero-1280.webp" srcset="/assets/blog/unreal-uv-tiling-mesh-scale-review/hero-640.webp 640w, /assets/blog/unreal-uv-tiling-mesh-scale-review/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of QORPO&#x27;s orange masked character comparing coarse and fine tile patterns on equal-sized material panels" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>If a texture looks too large or stretched on an Unreal mesh, inspect the UV mapping and material tiling before changing the mesh size again. Geometry scale and texture repetition describe different things. A larger wall does not necessarily mean the material should display larger bricks.</p>
+<p>A useful review keeps the object, material and viewing conditions identifiable. Change one relevant variable at a time, then return to the production mesh. This avoids approving a material because it looked convincing on a preview plane while ignoring the surface where players will see it.</p>
+<h2>State which size is wrong</h2>
+<p>Start by describing the visible problem. Is the wall itself too wide, or are the marks on its surface too large? Is the pattern stretched in one direction, or is it repeating too often?</p>
+<p>Those questions point to different observations. If the geometry has the intended dimensions, scaling it to repair a material can damage placement or proportions without addressing the actual mapping problem.</p>
+<p>Use a model example: a corridor panel is the correct size beside the character, but its surface pattern appears much larger than the neighboring panel&#x27;s pattern. The first comparison should concern the material and mapping, not a new character or corridor scale.</p>
+<h2>Inspect the texture coordinates</h2>
+<p>Epic&#x27;s material guidance uses Texture Coordinate expressions to control how texture samples are mapped and tiled. Its static-mesh documentation also explains that materials can select a UV channel.</p>
+<p>That gives the review two concrete questions: which coordinates feed the sample, and which channel does the material expect? Do not assume the relevant mapping is the same merely because two objects use the same material name.</p>
+<p>Record the mesh and material instance being inspected. If an instance overrides a tiling parameter, review that effective value rather than judging only the parent material. Our <a href="/ai-unreal-material-instance-overrides">material override review</a> covers that separate handoff.</p>
+<h2>Compare repetition on a fixed surface</h2>
+<p>Use a simple surface to understand the tiling control. Hold the geometry size steady, vary the intended tiling parameter and observe how the number and shape of repeated marks change.</p>
+<p>The point is to establish what the control does in this material. Do not turn the experiment into a universal formula for every shader. The graph may use more than one coordinate source, and some material designs deliberately use different mappings.</p>
+<p>Write down the original and changed values. A screenshot without those values is difficult to interpret when someone later asks whether the geometry or the material changed.</p>
+<h2>Keep related maps aligned where intended</h2>
+<p>A surface can look wrong even when its color pattern seems plausible. If a color texture and a normal texture are intended to describe the same repeated features, inspect whether their coordinate treatment still agrees.</p>
+<p>A model brick pattern illustrates the problem. The visible color divisions and the apparent surface detail should be reviewed together. Changing only one sample&#x27;s tiling can make two descriptions of the same feature stop lining up.</p>
+<p>This is a proposed material-review case, not an executed test in a QORPO build. Epic&#x27;s material tutorial provides the underlying example of controlling tiling across diffuse and normal samples; the production graph still needs its own inspection.</p>
+<h2>Return to the actual mesh</h2>
+<p>A preview plane can clarify a parameter while hiding the production mesh&#x27;s mapping. Apply the review to the actual asset, including the orientation and scale used in the scene.</p>
+<p>Check a second relevant face or section if the material covers more than one surface. A satisfactory front face does not establish that a stretched side face is correct. If the asset uses several material slots, record which slot produced the observation.</p>
+<p>Our <a href="/unreal-exposure-art-comparison">exposure comparison guide</a> addresses another source of misleading comparisons. Keep lighting and camera conditions stable while investigating mapping so presentation changes do not conceal the issue.</p>
+<h2>Treat world alignment as a deliberate choice</h2>
+<p>Epic also documents world-aligned texturing functions. They provide another mapping approach, not a universal repair button for every stretched asset.</p>
+<p>Before changing mapping strategy, state the intended behavior when the object moves, rotates or changes scale. Then test that behavior on the real object. Do not approve a new method solely because it improves one still image.</p>
+<p>Likewise, a <a href="/ai-game-textures-mip-review">texture mip review</a> asks a different question from UV tiling. Repetition, detail at distance and image resolution can all affect appearance, but they should not be merged into one unexplained “texture quality” change.</p>
+<h2>Common questions</h2>
+<h3>Should I scale the mesh to make the pattern smaller?</h3>
+<p>First establish whether the geometry is already the correct size. If it is, inspect mapping and material parameters before changing dimensions.</p>
+<h3>Does one tiling value apply to every mesh?</h3>
+<p>Not necessarily. The result depends on the coordinates and material setup. Compare the actual assets rather than assuming a shared parameter implies a shared visible scale.</p>
+<h3>What belongs in a useful review record?</h3>
+<p>Include the mesh, material or instance, relevant UV channel, tiling values, object scale and camera view. Mark proposed checks separately from those actually executed.</p>
+<h2>Sources and next step</h2>
+<p>Primary references are <a href="https://dev.epicgames.com/documentation/unreal-engine/artist-03-create-materials-and-material-instances">Epic&#x27;s material and tiling tutorial</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-uv-channels-with-static-meshes-in-unreal-engine">UV channels for static meshes</a>, checked on 2 December 2026. Follow <a href="/live">QORPO&#x27;s studio work</a> for separately verified product updates.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/tamitos-move-permission-explanation-system-choice">TAMITOS Move Development: Continue Leads to a Permission Choice</a></p><p><a href="/ai-unreal-random-stream-seed-call-order">AI-Assisted Unreal Tests: Record the Seed and the Random Call Order</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#tamitos">Tamitos</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
