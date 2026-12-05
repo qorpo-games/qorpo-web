@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal TArray Element Pointers After Mutation | QORPO</title>
+<meta name="description" content="A pointer into a TArray is not a permanent handle. Review AI-assisted code that adds or removes elements after finding an entry, and test the intended identity.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-tarray-element-pointer-mutation">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AI-Assisted Unreal TArray Code: Recheck Element References After Mutation">
+<meta property="og:description" content="A pointer into a TArray is not a permanent handle. Review AI-assisted code that adds or removes elements after finding an entry, and test the intended identity.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-tarray-element-pointer-mutation">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-tarray-element-pointer-mutation/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AI-Assisted Unreal TArray Code: Recheck Element References After Mutation">
+<meta name="twitter:description" content="A pointer into a TArray is not a permanent handle. Review AI-assisted code that adds or removes elements after finding an entry, and test the intended identity.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-tarray-element-pointer-mutation/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of QORPO&#x27;s silver armored character inspecting a shifting row of modular cargo slots">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of QORPO&#x27;s silver armored character inspecting a shifting row of modular cargo slots"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-tarray-element-pointer-mutation/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AI-Assisted Unreal TArray Code: Recheck Element References After Mutation", "description": "A pointer into a TArray is not a permanent handle. Review AI-assisted code that adds or removes elements after finding an entry, and test the intended identity.", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "inLanguage": "en", "wordCount": 843, "mainEntityOfPage": "https://qorpo.world/ai-unreal-tarray-element-pointer-mutation", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-tarray-element-pointer-mutation/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AI-Assisted Unreal TArray Code: Recheck Element References After Mutation", "item": "https://qorpo.world/ai-unreal-tarray-element-pointer-mutation"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    <a href="/#tamitos" style="--c1:var(--tm1);--c2:#5a3b8f">Tamitos<small>Our original IP</small></a>
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI & Development</div><h1>AI-Assisted Unreal TArray Code: Recheck Element References After Mutation</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>5 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-tarray-element-pointer-mutation/hero-1280.webp" srcset="/assets/blog/ai-unreal-tarray-element-pointer-mutation/hero-640.webp 640w, /assets/blog/ai-unreal-tarray-element-pointer-mutation/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of QORPO&#x27;s silver armored character inspecting a shifting row of modular cargo slots" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>When AI-assisted Unreal code keeps a pointer or reference to a TArray element, inspect every array mutation before the next use. Adding or removing elements can invalidate element pointers, and removals can change later indices. A successful lookup does not make the result a permanent handle.</p>
+<p>The key review question is which item the code intends to use after the container changes. Decide that identity first, then choose a suitable lookup and storage approach. This article proposes review cases, not a tested fix in a QORPO game.</p>
+<h2>Identify what the returned value refers to</h2>
+<p>A lookup can produce an element value, an index or a pointer into the container. Those results do not carry the same assumptions.</p>
+<p>A copied value describes the state copied at that moment. An index identifies a position. A pointer into the array refers to an element&#x27;s storage. Before approving generated code, state which of these the feature needs and how long it needs it.</p>
+<p>Our <a href="/review-ai-generated-game-code">AI-generated code review guide</a> starts with that relationship between intent and implementation. An expression that compiles can still preserve the wrong kind of identity.</p>
+<h2>Find the mutation between lookup and use</h2>
+<p>Read the entire path from the lookup to the later operation. Include helper calls that may add, insert, remove or otherwise change the array.</p>
+<p>Epic&#x27;s TArray documentation explicitly warns that adding or removing elements may invalidate pointers to elements. Its array guidance also discusses allocation behavior. Do not treat a pointer as stable because one small example happened not to move storage.</p>
+<p>For a model example, code finds an inventory entry, adds another entry, then uses the earlier pointer. The review should ask whether the stored reference is still appropriate after that mutation, rather than assuming the earlier lookup remains sufficient evidence.</p>
+<h2>Keep position separate from item identity</h2>
+<p>An index can remain within the array&#x27;s bounds while referring to a different logical item after a removal or insertion. A bounds check answers whether a position exists; it does not prove that the intended item occupies it.</p>
+<p>A model sequence makes the distinction visible. Record the identities in a short list, choose an entry and then remove an earlier entry. Write down which item the later action should target.</p>
+<p>That expected identity belongs in the fixture before the implementation is observed. Our <a href="/ai-game-test-fixtures-expected-results">expected-results fixture guide</a> explains why a test should not simply bless whichever item the new code happens to select.</p>
+<h2>Do not confuse an element slot with an object lifetime</h2>
+<p>A container holding an object pointer introduces more than one relationship. The array element has storage, while the referenced object has its own lifetime.</p>
+<p>A pointer to the array&#x27;s slot and a copied reference to the object are therefore different review subjects. Confirm what is being retained before choosing a correction.</p>
+<p>The <a href="/ai-unreal-weak-object-reference-lifetime">weak UObject reference guide</a> covers the separate question of observing an object that may disappear. It does not remove the need to inspect container mutation, just as a container fix does not establish every object&#x27;s lifetime.</p>
+<h2>Design a fixture that exposes the assumption</h2>
+<p>Use a small list with distinct identities so the intended target is unambiguous. Include the mutation that the real feature performs, then observe which item the later operation uses.</p>
+<p>If the concern involves growth, include a case that actually exercises the relevant storage behavior in the project&#x27;s environment. A test that adds one item without checking its starting capacity may fail to exercise the assumption under review.</p>
+<p>If the concern involves removal, include an earlier item and adjacent candidates. The <a href="/ai-unreal-tarray-removal-adjacent-items">adjacent-removal guide</a> addresses iteration behavior; this article focuses on references retained across the mutation.</p>
+<h2>Choose a correction from the requirement</h2>
+<p>Sometimes the appropriate design is to finish the operation before mutation. Sometimes it is to look up the intended item again afterward using a suitable stable identity. Sometimes the feature only needs a copied value.</p>
+<p>There is no universal replacement that fits every case. A fresh lookup can fail if the item was removed; a copy may become stale; an index may represent position rather than identity. Document the behavior the feature needs when its original item no longer exists.</p>
+<p>Ask the assistant to explain that missing-item path. A correction that only works when every item survives is incomplete if removal is part of the feature.</p>
+<h2>Common questions</h2>
+<h3>Is an in-range index proof that it is still the same item?</h3>
+<p>No. Bounds and identity are different checks after the array changes.</p>
+<h3>Does one successful small test prove a pointer is stable?</h3>
+<p>No. The test may not have exercised the relevant mutation or allocation behavior.</p>
+<h3>Should every reference be replaced by a copied value?</h3>
+<p>No. A copy has its own semantics. Choose based on whether the feature needs a snapshot, a position or the current item.</p>
+<h3>Was this tested in a QORPO build?</h3>
+<p>No project-specific gameplay test was executed. The examples describe proposed review fixtures.</p>
+<h2>Sources and next step</h2>
+<p>Primary references are <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/Containers/TArray">Epic&#x27;s TArray API documentation</a> and <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/array-containers-in-unreal-engine">array container guide</a>, checked on 5 December 2026. Follow <a href="/live">QORPO studio work</a> for product changes with separate implementation and release evidence.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-performance-development-matched-segments">AneeMate Performance Development: Compare Matching Segments Before Claiming a Gain</a></p><p><a href="/unreal-two-sided-material-face-orientation">Unreal Two-Sided Materials: Inspect the Face Before Changing the Material</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#tamitos">Tamitos</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/TamitosWorld" target="_blank" rel="noopener">X @TamitosWorld</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
