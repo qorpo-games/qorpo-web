@@ -19,19 +19,17 @@ REPOS = {
     'QORPO-WORLD/aneemate-competitions': 'aneemate',
     'QORPO-WORLD/AneeMateV2': 'aneemate',
     'TAMITOS/Aneemate_Source': 'aneemate',
-    'QORPO-WORLD/tamitos-webapp': 'tamitos',
-    'QORPO-WORLD/tamitos-mobileapp': 'tamitos',
-    'QORPO-WORLD/TaleOfUnderstanding': 'tamitos',
     'TAMITOS/OneLife': 'onelife',
-    'qorpo-games/tamitos-site-deploy': 'tamitos',
 }
 TOKENS = {
     'QORPO-WORLD': os.environ.get('STUDIO_FEED_READ_TOKEN'),
     # The source repository moved owners. An existing reader may still have
     # access; a dedicated read-only token can override it without code changes.
     'TAMITOS': os.environ.get('TAMITOS_SOURCE_READ_TOKEN') or os.environ.get('STUDIO_FEED_READ_TOKEN'),
-    'qorpo-games': os.environ.get('TAMITOS_SITE_READ_TOKEN'),
 }
+# TAMITOS is a separate company (TAMITOS s. r. o.) and is not part of the QORPO
+# studio feed. Entries from these repositories are dropped from older feeds too.
+EXCLUDED_REPOS = {'tamitos-webapp', 'tamitos-mobileapp', 'TaleOfUnderstanding', 'tamitos-site-deploy'}
 
 # GitHub primary quotas are shared by requests using the same reader. Stop
 # repeating requests after exhaustion. Wait once for an imminent reset (up to
@@ -103,14 +101,14 @@ def identity(commit):
 
 def main():
     if not all(TOKENS.values()):
-        raise SystemExit('Missing scoped read-only feed credentials: STUDIO_FEED_READ_TOKEN for the 8 QORPO-WORLD repositories and TAMITOS_SITE_READ_TOKEN for qorpo-games/tamitos-site-deploy. Existing feed remains untouched.')
+        raise SystemExit('Missing scoped read-only feed credentials: STUDIO_FEED_READ_TOKEN for the QORPO-WORLD repositories. Existing feed remains untouched.')
     path = Path('feed.json')
     old = json.loads(path.read_text())
     now = dt.datetime.now(dt.timezone.utc)
     # Always rescan the whole 30-day window, so commits missed by an earlier run
     # (outage, rate limit, no credits, a 300-commit page cap) are filled in. Only unseen commits cost a stats call.
     since = (now - dt.timedelta(days=30)).isoformat()
-    old_log = old.get('log', [])
+    old_log = [entry for entry in old.get('log', []) if entry.get('r') not in EXCLUDED_REPOS]
     keys = {(entry['r'], entry['s']): entry for entry in old_log}
     # A source is one transaction: publish all of its branches and stats, or keep
     # its previous entries. One unavailable repository must not freeze the studio.
@@ -183,7 +181,7 @@ def main():
     log = sorted((entry for entry in old_log + added if entry['t'] >= cutoff), key=lambda entry: entry['t'], reverse=True)
     # Commit messages are already public in this feed. Never publish emails, author names, tokens, or diffs.
     refreshed = now.isoformat(timespec='seconds').replace('+00:00', 'Z')
-    previous_sources = old.get('sources', {})
+    previous_sources = {k: v for k, v in old.get('sources', {}).items() if k not in EXCLUDED_REPOS}
     for repo, status in source_status.items():
         status['checked'] = refreshed
         if status['status'] == 'ok':
@@ -194,7 +192,8 @@ def main():
               'coverage': {'status': 'complete' if successful == len(REPOS) else 'partial',
                            'refreshed_repos': successful, 'tracked_repos': len(REPOS)},
               'sources': source_status}
-    for project in ('aneemate', 'tamitos', 'onelife'):
+    result.pop('tamitos', None)
+    for project in ('aneemate', 'onelife'):
         originals = {(e['r'], e['t']): e.get('m') for e in old.get(project, [])}
         result[project] = [{**entry, 'm': entry.get('m') or originals.get((entry['r'], entry['t'])) or 'Studio repository update'} for entry in log if entry['p'] == project][:24]
     cutoff30 = (now - dt.timedelta(days=30)).isoformat().replace('+00:00', 'Z')
