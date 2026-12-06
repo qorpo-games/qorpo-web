@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal Motion Blur: Review the Moving View | QORPO</title>
+<meta name="description" content="A still image cannot establish how motion blur feels in play. Compare the same camera movement and object motion before changing several rendering settings.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/unreal-motion-blur-moving-view-comparison">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="Unreal Motion Blur: Compare the Moving View Before Judging the Still">
+<meta property="og:description" content="A still image cannot establish how motion blur feels in play. Compare the same camera movement and object motion before changing several rendering settings.">
+<meta property="og:url" content="https://qorpo.world/unreal-motion-blur-moving-view-comparison">
+<meta property="og:image" content="https://qorpo.world/assets/blog/unreal-motion-blur-moving-view-comparison/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="Unreal Motion Blur: Compare the Moving View Before Judging the Still">
+<meta name="twitter:description" content="A still image cannot establish how motion blur feels in play. Compare the same camera movement and object motion before changing several rendering settings.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/unreal-motion-blur-moving-view-comparison/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of the orange respirator character in sharp focus against subtle horizontal orange and mint light streaks">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of the orange respirator character in sharp focus against subtle horizontal orange and mint light streaks"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/unreal-motion-blur-moving-view-comparison/social.jpg"><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Unreal Motion Blur: Compare the Moving View Before Judging the Still", "description": "A still image cannot establish how motion blur feels in play. Compare the same camera movement and object motion before changing several rendering settings.", "datePublished": "2026-12-06", "dateModified": "2026-12-06", "inLanguage": "en", "wordCount": 803, "mainEntityOfPage": "https://qorpo.world/unreal-motion-blur-moving-view-comparison", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/unreal-motion-blur-moving-view-comparison/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "Unreal Motion Blur: Compare the Moving View Before Judging the Still", "item": "https://qorpo.world/unreal-motion-blur-moving-view-comparison"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Game Development</div><h1>Unreal Motion Blur: Compare the Moving View Before Judging the Still</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>6 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/unreal-motion-blur-moving-view-comparison/hero-1280.webp" srcset="/assets/blog/unreal-motion-blur-moving-view-comparison/hero-640.webp 640w, /assets/blog/unreal-motion-blur-moving-view-comparison/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of the orange respirator character in sharp focus against subtle horizontal orange and mint light streaks" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>Review Unreal motion blur in a repeatable moving view, not only in a paused frame. Keep the camera action, object movement and rendering conditions comparable while changing the setting you want to understand. A sharper still image does not establish that motion is clearer or more comfortable during play.</p>
+<p>Begin by naming the moving cue the player needs to read. That gives the comparison a purpose beyond choosing the most dramatic screenshot.</p>
+<h2>Separate camera movement from object movement</h2>
+<p>A stationary camera watching a moving object and a turning camera looking across a static scene are different observations. Include the one that exposed the issue before generalizing the result.</p>
+<p>For a model case, compare a short sideways movement past a doorway with a controlled camera turn at the same doorway. Keep the start and end points recognizable.</p>
+<p>Our <a href="/visual-game-bug-reproduction-capture">visual reproduction guide</a> explains why the moments before a screenshot matter. Motion blur is a direct example: the still frame omits the movement that produced the visual result.</p>
+<h2>Change one relevant setting at a time</h2>
+<p>Epic&#x27;s post-process documentation describes motion blur controls including Amount and Max. Read the actual property being changed instead of treating every blur-related control as the same adjustment.</p>
+<p>Record the effective setup for the comparison. A result becomes difficult to interpret if motion blur, camera speed, exposure and rendering resolution all change together.</p>
+<p>A model review note might say that only the motion blur amount changed while the route stayed fixed. That is a useful observation record, not a claim that the setting is optimal for every game or device.</p>
+<h2>Know what the real-time technique represents</h2>
+<p>Epic describes the real-time method using a velocity buffer. Its documentation also identifies limitations, including secondary motion and artifacts when fast-moving objects cross paths.</p>
+<p>Those are reasons to include the relevant visual situation in a review. They are not a diagnosis of an unseen defect in a QORPO game.</p>
+<p>If the complaint concerns a moving silhouette or overlapping objects, preserve that situation in the comparison. A clean static view of the same asset may not exercise the question.</p>
+<h2>Keep frame conditions visible in the record</h2>
+<p>A motion comparison should identify the frame conditions observed. If one run is steady and another hitches, the viewer may be reacting to more than the blur setting.</p>
+<p>Our <a href="/unreal-dynamic-resolution-comparison">render-resolution comparison guide</a> covers another variable worth holding in view. Matching display dimensions alone does not establish identical effective rendering conditions.</p>
+<p>Do not claim a performance saving from a visual preference. Such a statement needs its own measurements on the relevant build, scene and hardware, with the compared settings recorded.</p>
+<h2>Review the cue at player distance</h2>
+<p>Choose something the player must recognize during movement: an enemy outline, a turn, an interaction cue or a nearby obstacle. Inspect it at the distance where that task occurs.</p>
+<p>For a model scenario, the player needs to recognize the doorway they are moving toward. Ask whether the entrance remains understandable through the approach, rather than whether one paused frame looks attractive.</p>
+<p>The <a href="/unreal-near-clip-plane-close-camera-check">camera near-clip review</a> addresses a different close-view problem. Missing nearby geometry and movement blur should not be diagnosed as one issue merely because both appear during a camera move.</p>
+<h2>Distinguish gameplay review from cinematic sampling</h2>
+<p>Epic&#x27;s rendering guidance discusses temporal samples for linear content. That workflow has different assumptions from a real-time player-controlled view.</p>
+<p>A polished rendered sequence does not establish how the interactive game behaves on a player&#x27;s PC. Conversely, a setting chosen for a real-time comparison is not automatically a complete cinematic-render configuration.</p>
+<p>Write down which output is being reviewed. This keeps a film-render explanation from becoming an unsupported fix for gameplay clarity, or a gameplay preference from becoming a promise about final rendered footage.</p>
+<h2>Use observations rather than universal taste claims</h2>
+<p>Players can respond differently to movement effects. A useful report states the route, settings and cue that became easier or harder to read, instead of declaring that everyone should choose one value.</p>
+<p>If the game exposes a relevant option, verify the current interface before describing where it is. This article does not announce a new QORPO settings menu or an accessibility certification.</p>
+<p>The comparisons here are proposed review cases. No new gameplay session, comfort study or hardware performance test was executed for this article.</p>
+<h2>Common questions</h2>
+<h3>Can I judge motion blur from one still screenshot?</h3>
+<p>A still can document an artifact, but it does not show the complete moving experience. Preserve the short sequence too.</p>
+<h3>Does changing blur prove that frame hitches are fixed?</h3>
+<p>No. Frame consistency and the blur setting need separate evidence.</p>
+<h3>Are cinematic temporal samples the same as a live gameplay test?</h3>
+<p>No. The workflows and outputs have different assumptions.</p>
+<h2>Sources and next step</h2>
+<p>Read <a href="https://dev.epicgames.com/documentation/unreal-engine/post-process-effects-in-unreal-engine?lang=en-US">Epic&#x27;s post-process effects guide</a> and <a href="https://dev.epicgames.com/documentation/unreal-engine/setting-up-motion-blur?lang=en-US">motion blur setup guidance</a>, checked on 6 December 2026. Follow <a href="/live">QORPO&#x27;s studio updates</a> for verified product progress.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-website-shared-navigation-build">AneeMate Website Development: One Shared Header, Built Into Each Page</a></p><p><a href="/ai-unreal-blueprint-pure-function-review">AI-Assisted Blueprint Functions: Pure Does Not Mean Cached</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
