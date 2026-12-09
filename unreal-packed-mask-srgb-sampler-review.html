@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal Mask Textures: sRGB and Sampler Review | QORPO</title>
+<meta name="description" content="Review packed material masks as data. Check channel meaning, sRGB and the sampler type together before changing lighting or repainting the asset.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/unreal-packed-mask-srgb-sampler-review">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="Unreal Packed Masks: Check sRGB and the Material Sampler Together">
+<meta property="og:description" content="Review packed material masks as data. Check channel meaning, sRGB and the sampler type together before changing lighting or repainting the asset.">
+<meta property="og:url" content="https://qorpo.world/unreal-packed-mask-srgb-sampler-review">
+<meta property="og:image" content="https://qorpo.world/assets/blog/unreal-packed-mask-srgb-sampler-review/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="Unreal Packed Masks: Check sRGB and the Material Sampler Together">
+<meta name="twitter:description" content="Review packed material masks as data. Check channel meaning, sRGB and the sampler type together before changing lighting or repainting the asset.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/unreal-packed-mask-srgb-sampler-review/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of a One Life respirator character inspecting layered grayscale material-mask panels">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of a One Life respirator character inspecting layered grayscale material-mask panels"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/unreal-packed-mask-srgb-sampler-review/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Unreal Packed Masks: Check sRGB and the Material Sampler Together", "description": "Review packed material masks as data. Check channel meaning, sRGB and the sampler type together before changing lighting or repainting the asset.", "datePublished": "2026-12-09", "dateModified": "2026-12-09", "inLanguage": "en", "wordCount": 879, "mainEntityOfPage": "https://qorpo.world/unreal-packed-mask-srgb-sampler-review", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/unreal-packed-mask-srgb-sampler-review/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "Unreal Packed Masks: Check sRGB and the Material Sampler Together", "item": "https://qorpo.world/unreal-packed-mask-srgb-sampler-review"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Game Development</div><h1>Unreal Packed Masks: Check sRGB and the Material Sampler Together</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>9 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/unreal-packed-mask-srgb-sampler-review/hero-1280.webp" srcset="/assets/blog/unreal-packed-mask-srgb-sampler-review/hero-640.webp 640w, /assets/blog/unreal-packed-mask-srgb-sampler-review/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of a One Life respirator character inspecting layered grayscale material-mask panels" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>For a packed Unreal material mask, check the texture&#x27;s sRGB setting and the Material&#x27;s sampler together. Masks carry surface-control data rather than ordinary display colour. Epic&#x27;s guidance says packed masks should not receive sRGB correction, and an existing texture sample may also need its sampler type updated after that setting changes.</p>
+<p>A texture that looks colourful in an image viewer can still contain several unrelated grayscale channels. Diagnose what those channels mean before adjusting scene lighting to compensate for a material problem.</p>
+<h2>Start with the asset&#x27;s channel contract</h2>
+<p>Write down what R, G, B and any used alpha channel represent in this specific asset. Do not assume every supplier uses the same packing order. One project&#x27;s metallic channel can be another project&#x27;s roughness channel.</p>
+<p>A useful import note identifies the source file, channel purpose and destination input. Keep it beside the asset or in the review record so the next artist does not have to reconstruct the intent from a screenshot.</p>
+<p>This is especially helpful with AI-assisted asset preparation. A generated explanation may confidently call a texture “ORM,” but the file and shader connections remain the evidence. Verify the actual channel mapping.</p>
+<h2>Separate colour from control data</h2>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-texture-masks-in-unreal-engine">texture-mask documentation</a> explains masks and channel packing, including the sRGB and sampler relationship. Its specific chair example uses its own channel layout; treat that as an example, not a mandatory layout for every game.</p>
+<p>The practical review question is whether each sampled value reaches the intended material input with the intended interpretation. A mask&#x27;s appearance in a desktop viewer is not enough to answer that. Look at individual channels and their connections inside the project.</p>
+<p>This guide concerns packed masks. It is not a blanket instruction to switch off sRGB on every texture, nor a request to change the project&#x27;s working colour space.</p>
+<h2>Model example: roughness looks wrong after import</h2>
+<p>Imagine a hypothetical metal panel appears too glossy after an asset update. The artist starts increasing roughness multipliers, then changes the light intensity. The image improves in one view, but nobody has checked whether the packed texture&#x27;s green channel actually contains the intended roughness.</p>
+<p>A cleaner investigation begins with the source record. Confirm the channel, open the texture properties, inspect sRGB, and inspect the corresponding sample node. Only then compare the material&#x27;s response under the same lighting.</p>
+<p>This is a proposed diagnostic exercise, not a claim that we found this defect in One Life or AneeMate. The illustration uses a studio character to introduce a general production topic.</p>
+<h2>Change one linked issue at a time</h2>
+<p>Keep a copy of the starting settings and a repeatable view. If the texture is incorrectly treated as sRGB data, correct the texture setting, then check whether the existing sample still has a compatible type. Epic notes that the sample type is not automatically updated in this situation.</p>
+<p>Recompile the Material and read any error before judging the final image. A compile warning and a visual mismatch are different observations. Record both instead of reporting only that the object “looks fixed.”</p>
+<p>Do not combine a new source texture, different packing order, revised shader and new lighting into one comparison. If several things change together, you lose a useful explanation of what corrected the result.</p>
+<h2>Use a controlled visual comparison</h2>
+<p>A small review setup can contain a flat-lit reference view and the actual scene view. Keep the camera, exposure and material instance consistent while checking the input path. Then examine the asset in its real environment to ensure the correction serves the intended art.</p>
+<p>For a model comparison record, note the asset, channel map, import setting, sampler type and compile result. Add the before and after images only after recording those details. They help explain the outcome rather than replacing the technical evidence.</p>
+<p>Our <a href="/unreal-uv-tiling-mesh-scale-review">UV tiling guide</a> addresses how textures repeat across geometry. Our <a href="/unreal-texture-streaming-pool-evidence">texture-streaming review</a> concerns residency and budgets. Neither should be used as an automatic explanation for a mask interpretation problem.</p>
+<h2>Check the consumer, not only the imported file</h2>
+<p>A texture can be correctly imported yet connected to the wrong input. Follow the specific material path used by the object you are reviewing, including any relevant instance override.</p>
+<p>The <a href="/ai-unreal-material-instance-overrides">material-instance review</a> helps with that final step. Confirm the object is actually using the texture and instance you inspected. Otherwise, a correct edit to an unused asset can create a convincing but misleading review note.</p>
+<p>Keep performance conclusions separate. This workflow does not provide a measured memory saving, frame-rate improvement or benchmark. Those require an appropriate measurement in the real project.</p>
+<h2>Frequently asked questions</h2>
+<h3>Why is the packed texture colourful?</h3>
+<p>Different grayscale masks occupy different channels. Viewing them together as RGB produces a composite colour image, even though each channel may control a separate surface property.</p>
+<h3>Should I repaint the texture first?</h3>
+<p>Confirm the channel mapping and interpretation first. Repainting can obscure an import or shader mismatch and create unnecessary work.</p>
+<h3>Does changing sRGB finish the review?</h3>
+<p>No. Check the relevant sample type, compilation and the material used by the actual object. Then compare a repeatable view.</p>
+<h2>Sources and further reading</h2>
+<p>Primary reference: Epic&#x27;s <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/using-texture-masks-in-unreal-engine">Using Texture Masks</a>. For the distinction between texture encoding and a project-wide setting, see <a href="https://dev.epicgames.com/documentation/unreal-engine/working-color-space-in-unreal-engine">Working Color Space</a>. Follow more practical reviews on the <a href="/blog">QORPO blog</a> and explore the studio&#x27;s games at <a href="/">QORPO</a>.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-web-matchup-panel-damage-direction">AneeMate&#x27;s Web Matchup Panel: Make the Damage Direction Clear</a></p><p><a href="/ai-unreal-fname-identifier-display-text">AI-Assisted Unreal Strings: Keep the Identifier Separate from the Label</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
