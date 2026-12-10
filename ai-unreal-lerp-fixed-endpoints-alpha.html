@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal Lerp Review: Endpoints and Alpha | QORPO</title>
+<meta name="description" content="Review an AI-drafted Unreal interpolation by separating fixed endpoints, normalized progress and a changing current value. Test known values first.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-lerp-fixed-endpoints-alpha">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AI-Assisted Unreal Lerp: Check the Endpoints Before the Curve">
+<meta property="og:description" content="Review an AI-drafted Unreal interpolation by separating fixed endpoints, normalized progress and a changing current value. Test known values first.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-lerp-fixed-endpoints-alpha">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AI-Assisted Unreal Lerp: Check the Endpoints Before the Curve">
+<meta name="twitter:description" content="Review an AI-drafted Unreal interpolation by separating fixed endpoints, normalized progress and a changing current value. Test known values first.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of the silver Citizen Conflict character following a mint path between orange anchors">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of the silver Citizen Conflict character following a mint path between orange anchors"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AI-Assisted Unreal Lerp: Check the Endpoints Before the Curve", "description": "Review an AI-drafted Unreal interpolation by separating fixed endpoints, normalized progress and a changing current value. Test known values first.", "datePublished": "2026-12-10", "dateModified": "2026-12-10", "inLanguage": "en", "wordCount": 797, "mainEntityOfPage": "https://qorpo.world/ai-unreal-lerp-fixed-endpoints-alpha", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AI-Assisted Unreal Lerp: Check the Endpoints Before the Curve", "item": "https://qorpo.world/ai-unreal-lerp-fixed-endpoints-alpha"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI & Development</div><h1>AI-Assisted Unreal Lerp: Check the Endpoints Before the Curve</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>10 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/hero-1280.webp" srcset="/assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/hero-640.webp 640w, /assets/blog/ai-unreal-lerp-fixed-endpoints-alpha/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of the silver Citizen Conflict character following a mint path between orange anchors" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>Before accepting an AI-drafted Unreal Lerp, identify A, B and Alpha in plain language. A fixed start and end with controlled progress answer a different question from repeatedly blending the latest value toward a target. Test known input values before adjusting the curve or judging whether the motion feels smooth.</p>
+<p>This is a practical review method based on Epic&#x27;s interpolation documentation, checked on 10 December 2026. The examples are hypothetical and do not claim that a particular QORPO game has run or passed these tests.</p>
+<h2>State what should happen over time</h2>
+<p>Imagine a door that should move from its closed position to its open position during a defined transition. The useful contract names those two positions, when the transition starts and how completion is recognized.</p>
+<p>That is different from saying “make it smooth.” Smoothness describes a perceived result without identifying the inputs that produce it. An assistant can generate plausible interpolation code while leaving the timing contract unclear.</p>
+<p>Write the contract first. The reviewer should be able to describe the desired position halfway through the transition without reading an entire Blueprint graph.</p>
+<h2>Use the documented endpoints as a small fixture</h2>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Math/Float/Lerp?lang=en-US">Blueprint Lerp reference</a> describes A at Alpha zero and B at Alpha one. For a scalar model with A equal to 10 and B equal to 30, the halfway linear result is 20.</p>
+<p>That simple example is valuable because its expected result is clear. It lets you separate an input or timing error from a complicated scene, camera setup or animation.</p>
+<p>Choose the appropriate interpolation function for the data type in the real project. This article&#x27;s scalar example does not establish rotation behavior or guarantee the shortest route for every type.</p>
+<h2>Notice when A changes on every update</h2>
+<p>Suppose a hypothetical draft reads the current door position as A each time it updates. The next blend now begins from a different value. That is not the same calculation as repeatedly sampling the original closed-to-open transition.</p>
+<p>Neither pattern is automatically wrong. The review question is which behavior the feature requires. A continuously following object may have a different contract from a transition that must reach its recorded endpoint at a particular time.</p>
+<p>Ask the assistant to name where the start is captured and where it is replaced. If that distinction is unclear, stop tuning the curve and make the state ownership explicit.</p>
+<h2>Keep progress separate from the value being blended</h2>
+<p>For a fixed-duration model, progress can be described as elapsed transition time relative to the intended duration. Decide how the surrounding logic handles starting, completion and values outside the intended progress interval.</p>
+<p>Do not silently treat every variable named Alpha as normalized progress. It may contain seconds, a percentage on a different scale, or a value from another curve. Trace its producer and its units.</p>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/FMath/Lerp">FMath Lerp reference</a> is the relevant primary API source. Check the exact function and engine version instead of assuming that a similarly named helper has identical behavior.</p>
+<h2>Model a restart before testing a complicated scene</h2>
+<p>A useful proposed fixture starts the transition, samples it at known progress values, then starts it again. Decide whether the second start should use the original closed position or capture the current position.</p>
+<p>Also test an interruption and a target change if the feature supports them. These are state decisions, not merely arithmetic decisions. A correct midpoint calculation cannot tell you what should happen when a player reverses direction.</p>
+<p>Record expected results before execution. If the test has not run, call the record a plan. Generated assertions and an assistant&#x27;s confident explanation are not evidence of a passing game test.</p>
+<h2>Review the observed result with context</h2>
+<p>Once the fixture works in the project, inspect the actual interaction. Include the trigger, start state, target and sampled progress in the report. That makes a visible result easier to explain.</p>
+<p>Our <a href="/ai-unreal-floating-point-tolerance-review">floating-point comparison guide</a> covers tolerance decisions at a different boundary. Our <a href="/unreal-local-world-transform-parent-rotation">local and world transform review</a> helps when a position is calculated in the wrong space.</p>
+<p>If a fixed transition is driven by another system, inspect that driver&#x27;s lifecycle separately. Do not attribute every unexpected restart to Lerp itself.</p>
+<h2>Frequently asked questions</h2>
+<h3>Does a linear interpolation automatically define a duration?</h3>
+<p>The duration belongs to the surrounding progress logic. A, B and a single Alpha sample describe a blend, not a complete transition schedule.</p>
+<h3>Should I always replace the current-value pattern?</h3>
+<p>No. First decide whether the feature needs a fixed transition or continued following. Match the implementation to that contract.</p>
+<h3>Can a nice-looking first run be enough?</h3>
+<p>Test the restart and interruption cases the feature actually supports. They often reveal a different start-state assumption.</p>
+<h2>Sources and next step</h2>
+<p>Primary references: Epic&#x27;s <a href="https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Math/Float/Lerp?lang=en-US">Blueprint Lerp</a> and <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/FMath/Lerp">FMath Lerp</a>. Browse the <a href="/blog">QORPO development articles</a> or follow <a href="/live">studio live</a> for further review workflows.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-web-reduced-motion-content-access">AneeMate Web Motion: Keep the Content When the Animation Stops</a></p><p><a href="/unreal-hidden-actor-collision-tick-check">Unreal Hidden Actors: Review Visibility, Collision and Tick Separately</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
