@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal GetSafeNormal: review zero-direction cases</title>
+<meta name="description" content="A practical review of coincident points, GetSafeNormal tolerance and explicit fallbacks in AI-assisted Unreal code, with proposed tests and clear limits.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-safe-normal-zero-direction">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="Reviewing AI-written Unreal direction code when two points coincide">
+<meta property="og:description" content="A practical review of coincident points, GetSafeNormal tolerance and explicit fallbacks in AI-assisted Unreal code, with proposed tests and clear limits.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-safe-normal-zero-direction">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-safe-normal-zero-direction/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="Reviewing AI-written Unreal direction code when two points coincide">
+<meta name="twitter:description" content="A practical review of coincident points, GetSafeNormal tolerance and explicit fallbacks in AI-assisted Unreal code, with proposed tests and clear limits.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-safe-normal-zero-direction/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of a Citizen Conflict character studying a direction line">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of a Citizen Conflict character studying a direction line"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-safe-normal-zero-direction/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Reviewing AI-written Unreal direction code when two points coincide", "description": "A practical review of coincident points, GetSafeNormal tolerance and explicit fallbacks in AI-assisted Unreal code, with proposed tests and clear limits.", "datePublished": "2026-12-11", "dateModified": "2026-12-11", "inLanguage": "en", "wordCount": 928, "mainEntityOfPage": "https://qorpo.world/ai-unreal-safe-normal-zero-direction", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-safe-normal-zero-direction/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "Reviewing AI-written Unreal direction code when two points coincide", "item": "https://qorpo.world/ai-unreal-safe-normal-zero-direction"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI & Development</div><h1>Reviewing AI-written Unreal direction code when two points coincide</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>11 December 2026 · 5 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-safe-normal-zero-direction/hero-1280.webp" srcset="/assets/blog/ai-unreal-safe-normal-zero-direction/hero-640.webp 640w, /assets/blog/ai-unreal-safe-normal-zero-direction/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of a Citizen Conflict character studying a direction line" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>When an Unreal direction calculation starts and ends at the same position, the displacement is zero and there is no usable direction to normalize. Review AI-written code for that case explicitly. GetSafeNormal provides a safe normalized copy with defined handling for a sufficiently small vector, but it does not choose the right gameplay behaviour for you.</p>
+<p>The difference matters whenever a generated suggestion turns “move toward this target” into a subtraction followed by normalization. A mathematically safe result can still leave the caller with a decision: hold position, retain a previous heading, skip an action or use a deliberately chosen fallback.</p>
+<h2>Start with the operation, not the method name</h2>
+<p>Consider a model example with an origin and a target at the same world location. Subtracting origin from target produces a zero displacement. A direction describes orientation; distance describes separation. No amount of normalization can recover an orientation that these two positions do not specify.</p>
+<p>An AI assistant may propose a compact chain of operations that looks plausible for ordinary inputs. Review the assumptions around that chain before accepting it. Does the caller allow coincident positions? Could a target become attached to the same parent? Could an update arrive after the actor has already reached its destination?</p>
+<p>These are proposed review questions, not evidence that any QORPO game contains the defect. They help expose the contract the code must satisfy.</p>
+<h2>What the official API specifies</h2>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TVector/GetSafeNormal">TVector::GetSafeNormal documentation</a> describes a normalized copy that checks vector length. Its tolerance is the minimum squared vector length and must be positive. The default result for an insufficiently long vector is zero, with a ResultIfZero parameter available for an explicit alternate result.</p>
+<p>That contract gives the reviewer several concrete checks. Do not treat the tolerance as an ordinary distance in world units. Do not silently substitute a generic threshold without considering the scale of the input. And do not mistake a safe return value for a decision that a caller has successfully acquired a heading.</p>
+<p>The documentation is an API reference. It does not validate the behaviour of a particular movement system, animation controller or replicated interaction.</p>
+<h2>Choose a fallback with a reason</h2>
+<p>A fallback is part of the feature&#x27;s behaviour. For an aim preview, retaining the last valid heading might make sense if that is the intended design. For a proximity action, skipping the direction-dependent operation might be clearer. For a tool that requires an orientation, reporting that the input cannot determine one may be preferable.</p>
+<p>Each choice has a cost. A previous heading needs a defined initial value and lifecycle. A fixed world direction can create an unexpected turn. A zero result may be acceptable to one consumer and unsuitable for another. An arbitrary fallback can hide a coordinate error that should have been corrected upstream.</p>
+<p>Ask the assistant to explain why its proposed fallback fits the consumer. Then verify that explanation against the actual code and product requirement. A confident paragraph is not a substitute for that evidence.</p>
+<h2>Keep coordinate spaces consistent</h2>
+<p>A zero or nearly zero displacement is not always the original problem. The subtraction may combine positions expressed in different spaces. Review both inputs before focusing only on normalization.</p>
+<p>Our guide to <a href="/unreal-local-world-transform-parent-rotation">local and world transforms with a rotated parent</a> addresses that separate issue. The sequence is useful: identify each coordinate space, construct the intended displacement, inspect its magnitude, then decide whether a direction is available.</p>
+<p>Similarly, the <a href="/ai-unreal-floating-point-tolerance-review">floating-point tolerance review</a> explains why a threshold needs a purpose. A tolerance chosen for one calculation should not become a universal constant for every feature.</p>
+<h2>A proposed test matrix</h2>
+<p>This is a model test plan, not an executed benchmark or gameplay test.</p>
+<ol><li>Use distinct positions with a simple known direction. Confirm both orientation and unit length within an appropriate comparison tolerance.</li><li>Use identical positions. Confirm the documented return case and the caller&#x27;s intended response.</li><li>Use a very small displacement on either side of the selected squared-length threshold. Check that the transition is understandable.</li><li>Move the origin and target together while preserving their relative offset. Confirm that world position alone does not change the result.</li><li>Exercise the consumer after it has already reached the destination. Confirm that it does not invent a fresh direction requirement.</li></ol>
+<p>Record input units and expected behaviour beside each case. If the feature keeps a previous heading, add first-use and reset cases. If it skips an action, check that the user receives the intended feedback rather than a silent failure.</p>
+<h2>Reviewing the generated explanation</h2>
+<p>Ask for a statement of assumptions before asking for shorter code. Useful assumptions include input space, vector precision, acceptable minimum separation and the consumer&#x27;s handling of zero. Compare those statements with the implementation.</p>
+<p>Also inspect whether the assistant changed the feature while fixing the edge case. Replacing the result with a fixed forward vector may prevent one symptom while introducing a turn that the design never requested. The <a href="/ai-unreal-lerp-fixed-endpoints-alpha">fixed-endpoint Lerp review</a> offers another example of a compact mathematical change altering behaviour.</p>
+<h2>FAQ</h2>
+<h3>Is GetSafeNormal enough by itself?</h3>
+<p>It defines safe normalization behaviour. The caller still needs a deliberate response when the input does not determine a direction.</p>
+<h3>Is tolerance a distance?</h3>
+<p>The documented parameter is a minimum squared vector length. Review its units and meaning accordingly.</p>
+<h3>Does this article report a shipped fix?</h3>
+<p>No. It provides an API-grounded review procedure and labelled model cases.</p>
+<h2>Sources and next step</h2>
+<p>Use the <a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/API/Runtime/Core/TVector/GetSafeNormal">official GetSafeNormal reference</a> alongside the exact engine version and caller you are reviewing. Follow <a href="/blog">QORPO&#x27;s development articles</a> for more practical AI review workflows and explore <a href="/live">the studio&#x27;s projects</a>.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-web-species-roster-fallback">AneeMate web data: what the species and roster fallback preserves</a></p><p><a href="/unreal-engine-5-9-release-upgrade-evaluation">Unreal Engine 5.9 is out: a controlled upgrade evaluation plan</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
