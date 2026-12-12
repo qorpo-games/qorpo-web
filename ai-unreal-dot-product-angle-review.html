@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unreal dot product: review AI-written angle checks</title>
+<meta name="description" content="Check vector length, normalization, radians and thresholds before accepting an AI-generated Unreal facing test. Includes concrete model cases and a review procedure.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-dot-product-angle-review">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AI-written Unreal angle checks: a dot product is not an angle">
+<meta property="og:description" content="Check vector length, normalization, radians and thresholds before accepting an AI-generated Unreal facing test. Includes concrete model cases and a review procedure.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-dot-product-angle-review">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-dot-product-angle-review/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AI-written Unreal angle checks: a dot product is not an angle">
+<meta name="twitter:description" content="Check vector length, normalization, radians and thresholds before accepting an AI-generated Unreal facing test. Includes concrete model cases and a review procedure.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-dot-product-angle-review/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of a Citizen Conflict character studying two direction rays">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of a Citizen Conflict character studying two direction rays"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-dot-product-angle-review/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AI-written Unreal angle checks: a dot product is not an angle", "description": "Check vector length, normalization, radians and thresholds before accepting an AI-generated Unreal facing test. Includes concrete model cases and a review procedure.", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "inLanguage": "en", "wordCount": 814, "mainEntityOfPage": "https://qorpo.world/ai-unreal-dot-product-angle-review", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-dot-product-angle-review/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AI-written Unreal angle checks: a dot product is not an angle", "item": "https://qorpo.world/ai-unreal-dot-product-angle-review"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI & Development</div><h1>AI-written Unreal angle checks: a dot product is not an angle</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>12 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-dot-product-angle-review/hero-1280.webp" srcset="/assets/blog/ai-unreal-dot-product-angle-review/hero-640.webp 640w, /assets/blog/ai-unreal-dot-product-angle-review/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of a Citizen Conflict character studying two direction rays" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>A dot product is a scalar, not an angle in degrees. For two unit direction vectors it equals the cosine of their angle. When reviewing an AI-written Unreal facing check, verify the inputs, the units and the comparison before accepting a result that merely looks plausible.</p>
+<p>This matters in aim cones, interaction prompts and directional tests. A generated condition can compile while answering a different question from the one requested. The most useful review begins with a simple expected case, not with a more elaborate formula.</p>
+<h2>Know what the inputs represent</h2>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/Math/TVector/DotProduct?application_version=5.5">TVector::DotProduct reference</a> identifies an operation on two vectors. It does not say the result is automatically a heading or a degree value. The meaning depends on what the caller supplies.</p>
+<p>Two arbitrary vectors carry both magnitude and direction. Their dot product changes when their lengths change. If the requirement concerns orientation alone, that magnitude dependence can be an unintended input.</p>
+<p>In a model example, vectors pointing along the same axis with lengths two and three produce a dot product of six. That is not a six-degree separation. Replacing them with unit directions produces one, the cosine associated with alignment.</p>
+<h2>Establish a small set of known cases</h2>
+<p>Before discussing an arbitrary target, use three simple unit-direction cases. Identical directions give one. Perpendicular directions give zero. Opposite directions give minus one.</p>
+<p>Those values are useful review anchors because an incorrect interpretation often fails immediately. A condition treating a larger dot product as a larger angle, for example, reverses the intended relationship within the usual zero-to-180-degree interpretation.</p>
+<p>These are mathematical examples, not measurements from a QORPO game. They can be used to review a proposed implementation without inventing a playtest or claiming a particular mechanic exists.</p>
+<h2>Degrees, radians and inverse cosine</h2>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/community/learning/knowledge-base/GD3X/unreal-engine-how-do-you-get-the-angle-between-two-vectors-with-blueprints">angle-between-vectors knowledge-base article</a> describes normalizing vectors and applying inverse cosine to their dot product. The function or node selected for that inverse operation determines which angular units the surrounding code must handle.</p>
+<p>Do not assume that a variable called AngleDegrees actually contains degrees. Trace the value from the operation that produced it through any conversion to the final comparison. A sensible variable name cannot repair an omitted conversion.</p>
+<p>Numerical boundaries deserve attention as well. If a valid unit-direction computation is passed to inverse cosine, review how rounding near the ends of its domain is handled. That is different from clamping arbitrary invalid input and pretending the input contract was satisfied.</p>
+<h2>A cone threshold may avoid an angle conversion</h2>
+<p>If the only question is whether a target lies within a chosen facing cone, a cosine threshold may be enough. The comparison must still express the intended half-angle and include the boundary deliberately.</p>
+<p>For example, a model cone with a 60-degree half-angle has a unit-direction dot threshold of one half. A 45-degree direction lies inside that cone; a 90-degree direction lies outside. “Greater than” and “greater than or equal to” differ exactly at the boundary, so choose one as part of the feature definition.</p>
+<p>That example does not prescribe a 60-degree cone for any game. It demonstrates how to write an expected result that a reviewer can check.</p>
+<h2>Keep the zero-direction question separate</h2>
+<p>A target at the origin&#x27;s own position does not determine a direction. Normalizing that displacement and continuing as though an orientation exists can make the angle test misleading.</p>
+<p>Our <a href="/ai-unreal-safe-normal-zero-direction">GetSafeNormal review</a> covers that input case. This article addresses the next contract: once valid directions exist, what does their dot product mean? The two reviews belong together, but they answer different questions.</p>
+<p>Also confirm the coordinate space. Combining a world-space forward direction with an unconverted local vector can invalidate an otherwise correct calculation. See the <a href="/unreal-local-world-transform-parent-rotation">local and world transform review</a>.</p>
+<h2>A proposed review procedure</h2>
+<ol><li>Write down whether the feature needs a full 3D angle or a direction projected onto a plane.</li><li>Name each input&#x27;s coordinate space and magnitude assumption.</li><li>Evaluate the aligned, perpendicular and opposite unit cases.</li><li>Check the chosen cone boundary on both sides.</li><li>Handle an unavailable direction explicitly.</li><li>Confirm angular units wherever an angle is actually produced.</li></ol>
+<p>Projection is a product choice, not a harmless cleanup. Removing the vertical component changes what a facing test means for targets above or below the actor. Ask the assistant to state that choice instead of introducing it silently.</p>
+<h2>FAQ</h2>
+<h3>Does a dot product of 0.5 mean half a degree?</h3>
+<p>No. For unit directions it is a cosine value; it corresponds to a 60-degree angle.</p>
+<h3>Must every facing check call inverse cosine?</h3>
+<p>No. A suitable cosine threshold can answer a cone-membership question.</p>
+<h3>Was this tested in a shipped game?</h3>
+<p>No. This is an API-grounded review with labelled mathematical cases and a proposed procedure.</p>
+<h2>Sources and next step</h2>
+<p>Use the <a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/Math/TVector/DotProduct?application_version=5.5">official API reference</a> and Epic&#x27;s angle explanation alongside your exact engine version. Explore <a href="/blog">QORPO&#x27;s development articles</a> and <a href="/live">studio projects</a> for more examples of reviewing generated work against an explicit requirement.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-unreal-5-9-migration-copy-evidence">AneeMate&#x27;s Unreal 5.9 migration copy: what the evidence establishes</a></p><p><a href="/gta-online-december-2026-event-calendar">GTA Online&#x27;s December calendar: current bonuses and later holiday dates</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>

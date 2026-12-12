@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AneeMate UE 5.9 migration: development evidence</title>
+<meta name="description" content="A source-backed look at AneeMate&#x27;s separate Unreal 5.9 migration work, with a clear distinction between project changes, recorded checks and a player release.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/aneemate-unreal-5-9-migration-copy-evidence">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AneeMate&#x27;s Unreal 5.9 migration copy: what the evidence establishes">
+<meta property="og:description" content="A source-backed look at AneeMate&#x27;s separate Unreal 5.9 migration work, with a clear distinction between project changes, recorded checks and a player release.">
+<meta property="og:url" content="https://qorpo.world/aneemate-unreal-5-9-migration-copy-evidence">
+<meta property="og:image" content="https://qorpo.world/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AneeMate&#x27;s Unreal 5.9 migration copy: what the evidence establishes">
+<meta name="twitter:description" content="A source-backed look at AneeMate&#x27;s separate Unreal 5.9 migration work, with a clear distinction between project changes, recorded checks and a player release.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="Concept render of Flamisaur between two isolated miniature island studies">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="Concept render of Flamisaur between two isolated miniature island studies"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AneeMate's Unreal 5.9 migration copy: what the evidence establishes", "description": "A source-backed look at AneeMate's separate Unreal 5.9 migration work, with a clear distinction between project changes, recorded checks and a player release.", "datePublished": "2026-12-12", "dateModified": "2026-12-12", "inLanguage": "en", "wordCount": 829, "mainEntityOfPage": "https://qorpo.world/aneemate-unreal-5-9-migration-copy-evidence", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AneeMate's Unreal 5.9 migration copy: what the evidence establishes", "item": "https://qorpo.world/aneemate-unreal-5-9-migration-copy-evidence"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Development</div><h1>AneeMate&#x27;s Unreal 5.9 migration copy: what the evidence establishes</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>12 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/hero-1280.webp" srcset="/assets/blog/aneemate-unreal-5-9-migration-copy-evidence/hero-640.webp 640w, /assets/blog/aneemate-unreal-5-9-migration-copy-evidence/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="Concept render of Flamisaur between two isolated miniature island studies" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>AneeMate has a separate Unreal Engine 5.9 migration line in development. Its project file identifies engine version 5.9, and the migration journal records compatibility work and earlier checks. Those records establish development activity. They do not establish that the current player download has migrated to that engine.</p>
+<p>We reviewed the migration branch and its supporting files on 12 December 2026. This is a development evidence report, not a new game release announcement. It also provides a practical example of why an engine setting, a successful editor build and a distributed game are three different milestones.</p>
+<h2>Why the separate copy matters</h2>
+<p>The migration journal describes an isolated copy while retaining the earlier engine project. That separation gives compatibility work a defined place to happen. A reviewer can inspect adjustments without assuming that the working release path has already been replaced.</p>
+<p>The distinction also prevents misleading progress summaries. “The project file now points to 5.9” is a concrete statement about configuration. “Players now use a 5.9 build” would require a distribution record connecting a packaged artifact to the current download.</p>
+<p>Our <a href="/unreal-engine-5-9-release-upgrade-evaluation">Unreal 5.9 evaluation guide</a> explains the general review sequence. Here, the narrower finding is that AneeMate&#x27;s own development material contains a separate migration line, rather than only a discussion of Epic&#x27;s announcement.</p>
+<h2>Compatibility work is more than changing a version</h2>
+<p>The journal records work around particle-system dependencies, stricter compile-time formatting checks, plugin version metadata and target build settings. These are compatibility concerns. They should not be turned into claims about improved frame rate, a new island or a changed combat system.</p>
+<p>A useful example is a formatting adjustment. A value&#x27;s type and its format specifier need to agree. Fixing that mismatch can allow compilation to proceed without changing the intended gameplay result. The important review question is whether the compatibility edit preserves meaning.</p>
+<p>Likewise, enabling or identifying an appropriate plugin is not the same as proving every asset that depends on it has cooked and run correctly. Configuration is necessary evidence for a build investigation, but it does not replace the build or the relevant runtime check.</p>
+<h2>Read the date on a recorded check</h2>
+<p>The journal includes an earlier editor-build result and a game health-check result dated in November. These are historical entries in the development record. We did not rerun them for this article, and they should not be described as fresh results for the latest branch head.</p>
+<p>That qualification is useful rather than merely cautious. If additional assets or code arrived after a check, the old result cannot automatically validate those additions. A reader needs to know which revision and environment the recorded observation belonged to.</p>
+<p>The current branch also contains subsequent content work. That establishes that development continued; it does not establish that a previous test covered every later change. Commit volume is not a measure of player benefit.</p>
+<h2>A practical evidence ladder</h2>
+<p>A model release review can keep four levels separate.</p>
+<ol><li>Configuration evidence: the project and relevant dependencies identify the intended engine.</li><li>Build evidence: a particular revision produced the required editor or game artifact.</li><li>Behaviour evidence: named scenarios were checked in that artifact, with results recorded.</li><li>Distribution evidence: the tested artifact is the one made available to the intended players.</li></ol>
+<p>This is a proposed review structure. It is not a claim that all four stages have been completed for the migration copy. It makes the missing connection visible instead of asking the reader to infer it.</p>
+<p>For example, an editor opening a map supports a different conclusion from a packaged build loading the same map. Both observations can be useful. Neither should be silently substituted for the other.</p>
+<h2>What players should take from this</h2>
+<p>The practical takeaway is a clearer status label: engine migration work is underway in a separate development line. This article does not ask players to change settings, reinstall the game or expect a particular performance improvement.</p>
+<p>For current product context, consult <a href="https://aneemate.com/dev">AneeMate&#x27;s live development page</a> and <a href="https://aneemate.com/gameplay">gameplay guide</a>. A public development feed can help locate work, but a feed title is not a replacement for the underlying files or release evidence.</p>
+<p>For a separate website example, our <a href="/aneemate-web-species-roster-fallback">species and roster fallback review</a> shows how the same discipline applies to a smaller change: inspect what the implementation does, then state the limits of what has been verified.</p>
+<h2>FAQ</h2>
+<h3>Does this announce an engine upgrade for the player build?</h3>
+<p>No. It reports a separate development migration and distinguishes it from distribution.</p>
+<h3>Were the recorded tests rerun today?</h3>
+<p>No. The journal&#x27;s earlier results remain dated records. Today&#x27;s work was source inspection.</p>
+<h3>Does changing engine version prove better performance?</h3>
+<p>No. A performance claim needs a comparable measurement of the actual build and scenario.</p>
+<h2>Sources and next step</h2>
+<p>The product findings come from the inspected AneeMate migration project, migration journal and branch state. Private working paths and contributor details are omitted. For the engine release itself, read <a href="https://www.unrealengine.com/news/unreal-engine-5-9-is-now-available">Epic&#x27;s 10 December announcement</a>. Follow <a href="/blog">QORPO&#x27;s development coverage</a> and <a href="/live">studio projects</a> for separately verified release updates.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/ai-unreal-dot-product-angle-review">AI-written Unreal angle checks: a dot product is not an angle</a></p><p><a href="/gta-online-december-2026-event-calendar">GTA Online&#x27;s December calendar: current bonuses and later holiday dates</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
