@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>A first UEFN evaluation for Unreal developers | QORPO</title>
+<meta name="description" content="Epic&#x27;s 3 December UEFN article separates familiar Unreal tools from new learning. Use a bounded prototype to assess that difference without assuming a port.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/uefn-unreal-developer-first-evaluation">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="UEFN for Unreal developers: make the first evaluation small enough to finish">
+<meta property="og:description" content="Epic&#x27;s 3 December UEFN article separates familiar Unreal tools from new learning. Use a bounded prototype to assess that difference without assuming a port.">
+<meta property="og:url" content="https://qorpo.world/uefn-unreal-developer-first-evaluation">
+<meta property="og:image" content="https://qorpo.world/assets/blog/uefn-unreal-developer-first-evaluation/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="UEFN for Unreal developers: make the first evaluation small enough to finish">
+<meta name="twitter:description" content="Epic&#x27;s 3 December UEFN article separates familiar Unreal tools from new learning. Use a bounded prototype to assess that difference without assuming a port.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/uefn-unreal-developer-first-evaluation/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="QORPO&#x27;s armoured character considers a small island blockout in a studio. Concept artwork.">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="QORPO&#x27;s armoured character considers a small island blockout in a studio. Concept artwork."><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/uefn-unreal-developer-first-evaluation/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "UEFN for Unreal developers: make the first evaluation small enough to finish", "description": "Epic's 3 December UEFN article separates familiar Unreal tools from new learning. Use a bounded prototype to assess that difference without assuming a port.", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "inLanguage": "en", "wordCount": 876, "mainEntityOfPage": "https://qorpo.world/uefn-unreal-developer-first-evaluation", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/uefn-unreal-developer-first-evaluation/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "UEFN for Unreal developers: make the first evaluation small enough to finish", "item": "https://qorpo.world/uefn-unreal-developer-first-evaluation"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / Industry</div><h1>UEFN for Unreal developers: make the first evaluation small enough to finish</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>14 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/uefn-unreal-developer-first-evaluation/hero-1280.webp" srcset="/assets/blog/uefn-unreal-developer-first-evaluation/hero-640.webp 640w, /assets/blog/uefn-unreal-developer-first-evaluation/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="QORPO&#x27;s armoured character considers a small island blockout in a studio. Concept artwork." decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>An Unreal team evaluating UEFN should begin with one small playable interaction and explicit acceptance checks, rather than treating familiar editor tools as proof that an existing game can be moved unchanged. Epic&#x27;s article published on 3 December 2026 is a useful starting point for that distinction.</p>
+<p>Epic identifies familiar editor workflows and tools, while pointing Unreal developers toward learning Verse and Scene Graph. This article turns that distinction into an original evaluation plan. It does not announce a QORPO UEFN project, a partnership with Epic or a decision to port an existing game.</p>
+<h2>Choose a question the prototype can answer</h2>
+<p>“Can we use UEFN?” is too broad for a first experiment. Choose a narrower question such as: can this team build, start, complete and repeat one simple objective with understandable feedback?</p>
+<p>Use a fictional scene containing a start area, a short crossing and an exit. The player performs one interaction before the exit becomes available. The scene does not need a large world, a combat system or a production art set to expose basic workflow questions.</p>
+<p>Write the expected player journey in plain language. Someone who did not implement it should be able to follow that description and identify where the interaction succeeds or fails.</p>
+<h2>Divide familiarity from new work</h2>
+<p>Editor familiarity can reduce the time spent finding panels, but it does not answer every platform question. Keep a note with two columns: tasks the team completed using existing knowledge and tasks that required new documentation or a changed approach.</p>
+<p>For the model scene, the first column might include arranging a blockout and judging camera readability. The second could include expressing an interaction in the platform&#x27;s supported workflow. Those are example categories, not measured claims about a particular team&#x27;s experience.</p>
+<p>Do not turn this note into a competition between tools. Its purpose is to identify where your actual project would need learning, adaptation or a different design.</p>
+<h2>Prove the loop before dressing the scene</h2>
+<p>Start with clearly distinguishable shapes. Make the intended interaction visible from the player&#x27;s approach. Give completion a clear result and make the scene repeatable.</p>
+<p>A useful acceptance check is behavioural: after a fresh start, can a tester complete the objective once, understand the result and begin again? If the answer depends on the implementer giving spoken instructions, the interaction is not yet a reliable demonstration.</p>
+<p>Record the observed failure point. “The exit remained unavailable after the interaction” is actionable. “The platform felt complicated” may describe a reaction, but it does not identify a reproducible obstacle.</p>
+<h2>Keep an explicit list of untested assumptions</h2>
+<p>A tiny scene cannot establish that an entire production will transfer. List the important areas it does not exercise: complex progression, asset requirements, performance at the intended scale, publishing preparation and any external service dependencies.</p>
+<p>The list should follow the actual proposal. A team considering a short competitive experience may have different questions from a team investigating a narrative encounter. Do not add a large feature merely because another evaluation used it.</p>
+<p>Our <a href="/web3-gaming-ai-development-costs">AI-assisted development cost discussion</a> makes a related distinction between a working demonstration and justified production claims. An evaluation is evidence about its tested scope, not a general savings forecast.</p>
+<h2>Measure work without inventing a speed comparison</h2>
+<p>Keep a simple activity log: task, start and stop time, documentation consulted, blocker and result. Separate active work from waiting and from unrelated interruptions.</p>
+<p>Those observations can help estimate the next experiment. They do not automatically prove that one environment is faster than another. A comparison would need a defined baseline, similar scope and a fair account of the team&#x27;s previous experience.</p>
+<p>The first useful outcome may be identifying a difficult dependency early. That can prevent an unsupported planning assumption even when the prototype itself looks modest.</p>
+<h2>Decide the next step from the evidence</h2>
+<p>At the review, show the playable loop and the acceptance notes together. A polished clip alone can hide a setup requirement or a one-time success.</p>
+<p>Choose among three concrete next steps: stop because a requirement conflicts with the approach, run another bounded experiment to resolve a named uncertainty, or proceed to a larger slice with an updated scope.</p>
+<p>Do not use “the editor looks familiar” as the deciding criterion. Familiarity is helpful, but the decision concerns the experience you intend to build and the production process needed to deliver it.</p>
+<p>For examples of separating a development experiment from a runtime claim, see our <a href="/aneemate-underwater-lab-preview-runtime">AneeMate underwater lab review</a>. Follow the <a href="/live">studio&#x27;s public development page</a> for actual QORPO work rather than reading a platform evaluation as a product announcement.</p>
+<h2>Questions</h2>
+<h3>Does Epic&#x27;s article mean a standard Unreal project imports unchanged?</h3>
+<p>That is not a conclusion this review draws. Assess the actual project requirements and supported workflows individually.</p>
+<h3>Should the first experiment include production art?</h3>
+<p>Only if a particular art requirement is the uncertainty being tested. Otherwise, a readable blockout keeps attention on the interaction.</p>
+<h3>Does this article recommend a commercial commitment?</h3>
+<p>No. It proposes a small evidence-gathering exercise. It does not predict audience size, creator income or a financial return.</p>
+<h2>Primary source</h2>
+<p>Epic published <a href="https://www.unrealengine.com/news/uefn-for-unreal-engine-developers-your-ue-skills-a-whole-new-audience">UEFN for Unreal Engine Developers: Your UE Skills, a Whole New Audience</a> on 3 December 2026. The dated platform facts above come from that announcement; the prototype, checks and review process are editorial examples.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-fastest-catch-tie-order">AneeMate fastest-catch records: precision before the tie-break</a></p><p><a href="/ai-unreal-map-range-clamped-review">Review AI-written Unreal range mapping with five input values</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
