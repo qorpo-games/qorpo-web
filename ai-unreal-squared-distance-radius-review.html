@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Review Unreal squared-distance checks | QORPO</title>
+<meta name="description" content="Use a worked radius example to check AI-written Unreal distance comparisons, boundary choices and vertical separation.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-squared-distance-radius-review">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AI-written Unreal range checks: square the radius when you square the distance">
+<meta property="og:description" content="Use a worked radius example to check AI-written Unreal distance comparisons, boundary choices and vertical separation.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-squared-distance-radius-review">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-squared-distance-radius-review/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AI-written Unreal range checks: square the radius when you square the distance">
+<meta name="twitter:description" content="Use a worked radius example to check AI-written Unreal distance comparisons, boundary choices and vertical separation.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-squared-distance-radius-review/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="QORPO&#x27;s armoured character reaches toward a target on a circular boundary. Concept artwork.">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="QORPO&#x27;s armoured character reaches toward a target on a circular boundary. Concept artwork."><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-squared-distance-radius-review/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AI-written Unreal range checks: square the radius when you square the distance", "description": "Use a worked radius example to check AI-written Unreal distance comparisons, boundary choices and vertical separation.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "en", "wordCount": 834, "mainEntityOfPage": "https://qorpo.world/ai-unreal-squared-distance-radius-review", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-squared-distance-radius-review/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AI-written Unreal range checks: square the radius when you square the distance", "item": "https://qorpo.world/ai-unreal-squared-distance-radius-review"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI Development</div><h1>AI-written Unreal range checks: square the radius when you square the distance</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>16 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-squared-distance-radius-review/hero-1280.webp" srcset="/assets/blog/ai-unreal-squared-distance-radius-review/hero-640.webp 640w, /assets/blog/ai-unreal-squared-distance-radius-review/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="QORPO&#x27;s armoured character reaches toward a target on a circular boundary. Concept artwork." decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>When AI-written Unreal code compares a squared distance with a radius, the radius must also be squared. Choose the boundary rule explicitly and check points inside, on and outside it. A correct-looking comparison can otherwise use incompatible units and produce a much smaller interaction range than intended.</p>
+<p>Epic&#x27;s Distance Squared vector node returns the squared distance between two points. The review below uses original numerical examples to make that contract testable. It is not a report that a particular QORPO game uses these values.</p>
+<h2>State the range in ordinary units</h2>
+<p>Suppose a fictional interaction should be available when two points are at most 300 units apart. Keep that plain-language requirement beside the implementation.</p>
+<p>A normal-distance comparison would compare a distance with 300. A squared-distance comparison should compare the squared distance with 90,000, because 300 multiplied by 300 is 90,000.</p>
+<p>The two forms can express the same spherical boundary when the radius is nonnegative. They stop being equivalent when one side has been squared and the other has not.</p>
+<h2>Catch the mismatch with one interior point</h2>
+<p>Place the first model point at the origin and the second 100 units along one axis. Their squared distance is 10,000.</p>
+<p>Comparing 10,000 with a radius value of 300 rejects the point, even though its actual distance is well inside the intended 300-unit range. Comparing 10,000 with 90,000 gives the expected result.</p>
+<p>This is why a visual spot check beside the origin is weak evidence. Very small values can hide the unit mismatch. Pick a point whose expected relationship is obvious and whose squared value is materially different.</p>
+<h2>Define the boundary before generating code</h2>
+<p>For the model requirement “at most 300”, a point exactly 300 units away belongs inside the accepted set. A strict less-than comparison would exclude that exact boundary.</p>
+<p>Neither choice is universally correct. The requirement might deliberately say “less than 300”. What matters is that the generated operator matches the intended wording.</p>
+<p>Write three model cases: 299 units, 300 units and 301 units. Their squared distances are 89,401, 90,000 and 90,601. With an inclusive boundary, the first two qualify and the third does not.</p>
+<p>These arithmetic expectations should be independent of the helper being reviewed. Calling the same helper to generate both the expected and actual results would repeat the implementation.</p>
+<h2>Decide whether height belongs in the check</h2>
+<p>Two points can share a horizontal position while being separated vertically. A three-dimensional distance check includes that separation.</p>
+<p>In a model scene, put one point 400 units directly above the other. A 300-unit three-dimensional radius should reject it. A horizontal-only check can reach a different answer because it answers a different question.</p>
+<p>Choose the geometry from the interaction design. A floor marker and a flying target may need different treatment. Do not remove the vertical component simply because an assistant proposes a shorter expression.</p>
+<p>The <a href="/unreal-local-world-transform-parent-rotation">local and world space review</a> covers another prerequisite: both positions need to be interpreted in the intended coordinate space.</p>
+<h2>Validate the radius configuration</h2>
+<p>A radius is normally nonnegative. Squaring a negative configured value makes it positive, which can conceal a bad setting.</p>
+<p>For a proposed helper, decide how invalid configuration is handled before comparing values. A project may reject the setting in validation or use an explicit fallback. The generated implementation should follow that project policy rather than silently making a negative radius look legitimate.</p>
+<p>Also keep ordinary radius values separate from values already stored as squared thresholds. Squaring an already squared configuration value creates another unit error. Names and a short comment at the configuration boundary can make the distinction reviewable.</p>
+<h2>Treat performance as a separate claim</h2>
+<p>A squared comparison can avoid asking for an ordinary distance when only a threshold decision is needed. That does not establish a measured frame-time improvement in your project.</p>
+<p>Review correctness first. If this path is relevant to performance, profile it in the actual workload with a defined baseline. Do not turn the choice of a math node into a promised percentage saving.</p>
+<p>Our <a href="/ai-unreal-floating-point-tolerance-review">floating-point comparison guide</a> helps with assertion policy. Tolerance should serve a defined numerical requirement rather than hide a mismatch between distance and squared distance.</p>
+<h2>A focused assistant request</h2>
+<p>A useful request might say: “Implement an inclusive three-dimensional 300-unit range check using squared distance. Show expected results at 100, 299, 300 and 301 units, and explain how invalid radius configuration is handled.”</p>
+<p>Review the call site as well as the helper. Confirm which two points it supplies, which coordinate space they use and whether the threshold is already squared.</p>
+<p>For a different conversion problem, see the <a href="/ai-unreal-map-range-clamped-review">MapRangeClamped review</a>. Mapping a measurement and testing a geometric boundary need separate requirements.</p>
+<h2>Questions and source</h2>
+<h3>Were these cases run inside Unreal?</h3>
+<p>No. They are worked arithmetic expectations for a proposed fixture.</p>
+<h3>Does equal squared distance prove equal gameplay reach?</h3>
+<p>Only for the chosen point geometry and comparison rule. Collider shape, visibility and interaction requirements may add other checks.</p>
+<p>Epic&#x27;s <a href="https://dev.epicgames.com/documentation/unreal-engine/BlueprintAPI/Math/Vector/DistanceSquared_Vector?lang=en-US">Distance Squared vector documentation</a> defines the returned quantity. Follow <a href="/live">QORPO Studio development</a> for the wider production context.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-record-response-time-catch-time">AneeMate record timestamps: a refreshed response can contain an older catch</a></p><p><a href="/unreal-web-first-load-repeat-visit">Unreal in the browser: test the first visit separately from the return</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
