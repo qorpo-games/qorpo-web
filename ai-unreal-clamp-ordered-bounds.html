@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI Unreal Clamp review: check the ordered bounds</title>
+<meta name="description" content="Review AI-written Clamp calls with explicit minimum and maximum values. Test endpoints and invalid configuration before tuning the gameplay output.">
+<meta name="theme-color" content="#10131a">
+<link rel="canonical" href="https://qorpo.world/ai-unreal-clamp-ordered-bounds">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800;900&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/ui.css">
+<style>
+.art{max-width:800px}
+.art .relx{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-top:8px}
+.art .relx a{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--text);transition:box-shadow .2s}
+.art .relx a:hover{box-shadow:inset 0 0 0 1px var(--mint)}
+.art .relx b{font-size:15.5px;line-height:1.35}
+.art .relx span{font:700 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mint)}
+.art .lead{font-size:19px;color:var(--text);line-height:1.6}
+.art h2{font-size:clamp(22px,2.6vw,30px);font-weight:900;margin:40px 0 12px;letter-spacing:-.02em}
+.art h3{font-size:18px;font-weight:800;margin:24px 0 8px}
+.art p,.art li{color:var(--muted);font-size:16.5px;line-height:1.72}
+.art ul,.art ol{padding-left:22px;display:grid;gap:8px}
+.art b{color:var(--text)}
+.art a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+.art .ans{padding:18px 20px;border-radius:20px;background:linear-gradient(160deg,rgba(94,240,176,.12),rgba(94,240,176,.03));box-shadow:inset 0 0 0 1px rgba(94,240,176,.3);margin:22px 0}
+.art .ans p{color:var(--text);margin:0;font-size:17px}
+.art .ans .k{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);margin-bottom:8px}
+.art .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.art .facts div{padding:14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .facts b{display:block;font-family:var(--disp);font-size:22px;font-weight:900;letter-spacing:-.02em}
+.art .facts span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.art .by{display:flex;align-items:center;gap:12px;margin:18px 0 26px;padding:12px 14px;border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.art .by i{width:40px;height:40px;border-radius:12px;background:linear-gradient(160deg,#fff,#c9cfdc);color:#0b0d13;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-family:var(--disp)}
+.art .by b{display:block;font-size:14.5px}.art .by span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
+.art .by a{text-decoration:none;color:var(--mint);font-family:var(--mono);font-size:11.5px;margin-left:auto}
+.art .cta{display:flex;gap:10px;flex-wrap:wrap;margin:30px 0 10px}
+.art .faq details{padding:14px 18px;border-radius:18px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.art .faq summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none;display:flex;justify-content:space-between;gap:10px}
+.art .faq summary::after{content:"+";color:var(--mint);font-family:var(--mono)}
+.art .faq details[open] summary::after{content:"\2212"}
+.art .faq p{margin:10px 0 0}
+.art .risk{margin-top:26px;padding:16px 18px;border-radius:18px;background:rgba(255,143,174,.08);box-shadow:inset 0 0 0 1px rgba(255,143,174,.25);color:#f3d2dc;font-size:14px;line-height:1.6}
+.art table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+.art th,.art td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+.art th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.art td{color:var(--muted)}.art td:first-child{color:var(--text);font-weight:600}
+</style>
+
+<script>if(location.protocol==="http:"&&!/^(localhost|127\.)/.test(location.hostname))location.replace(location.href.replace(/^http:/,"https:"));</script>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="QORPO">
+<meta property="og:title" content="AI-written Unreal Clamp code: check the bounds before the result">
+<meta property="og:description" content="Review AI-written Clamp calls with explicit minimum and maximum values. Test endpoints and invalid configuration before tuning the gameplay output.">
+<meta property="og:url" content="https://qorpo.world/ai-unreal-clamp-ordered-bounds">
+<meta property="og:image" content="https://qorpo.world/assets/blog/ai-unreal-clamp-ordered-bounds/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@QORPOworld">
+<meta name="twitter:title" content="AI-written Unreal Clamp code: check the bounds before the result">
+<meta name="twitter:description" content="Review AI-written Clamp calls with explicit minimum and maximum values. Test endpoints and invalid configuration before tuning the gameplay output.">
+<meta name="twitter:image" content="https://qorpo.world/assets/blog/ai-unreal-clamp-ordered-bounds/social.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+
+<meta property="og:image:alt" content="QORPO armored character holding a cyan sphere between two boundary pillars in concept artwork">
+<meta name="keywords" content="AI gaming tokens, AI gaming token 2026, AI game development, web3 gaming AI">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<style>.art p{margin:0 0 16px;line-height:1.65}.art h2{margin:30px 0 12px}.art h3{margin:24px 0 10px}.art>img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:20px;margin:0 0 24px}</style><style>.editorial-hero{margin:0 0 24px}.editorial-hero img{display:block;width:100%;height:auto;border-radius:18px;margin:0}.editorial-hero figcaption{font:12px/1.5 system-ui;color:#a5aab7;margin-top:8px}</style><link rel="stylesheet" href="/assets/blog-discovery.css?v=1"><meta name="twitter:image:alt" content="QORPO armored character holding a cyan sphere between two boundary pillars in concept artwork"><meta property="og:image:secure_url" content="https://qorpo.world/assets/blog/ai-unreal-clamp-ordered-bounds/social.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="675"><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "AI-written Unreal Clamp code: check the bounds before the result", "description": "Review AI-written Clamp calls with explicit minimum and maximum values. Test endpoints and invalid configuration before tuning the gameplay output.", "datePublished": "2026-12-26", "dateModified": "2026-12-26", "inLanguage": "en", "wordCount": 840, "mainEntityOfPage": "https://qorpo.world/ai-unreal-clamp-ordered-bounds", "image": {"@type": "ImageObject", "url": "https://qorpo.world/assets/blog/ai-unreal-clamp-ordered-bounds/social.jpg", "width": 1200, "height": 675, "caption": "Concept illustration, not gameplay footage"}, "author": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/about"}, "publisher": {"@type": "Organization", "name": "QORPO Studio", "url": "https://qorpo.world/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "QORPO", "item": "https://qorpo.world/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://qorpo.world/blog"}, {"@type": "ListItem", "position": 3, "name": "AI-written Unreal Clamp code: check the bounds before the result", "item": "https://qorpo.world/ai-unreal-clamp-ordered-bounds"}]}]}</script><style>.editorial-hero{margin:24px 0}.editorial-hero img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:18px}.editorial-hero figcaption{font-size:13px;line-height:1.5;color:#adb4c1;margin-top:8px}.art p,.journal p{margin:0 0 16px;line-height:1.65}</style></head>
+<body data-page="ai-gaming-tokens">
+<header class="nav"><div class="nav-wrap"><div class="nav-bar">
+  <a class="brand" href="/" aria-label="QORPO home"><img src="assets/img/logo.webp" alt="">QORPO</a>
+  <nav class="nav-links" aria-label="Main">
+    <a href="/#aneemate" data-nav="games">Games</a>
+    <a href="/live" data-nav="live"><span class="dot live-dot"></span>Live</a>
+    <a href="/token" data-nav="token"><span class="dot" style="background:var(--gold)"></span>$QORPO</a>
+    <a href="/staking" data-nav="staking">Staking</a>
+    <a href="/spin" data-nav="spin">Spin</a>
+    <a href="/leaderboard" data-nav="leaderboard">Leaderboard</a>
+  </nav>
+  <a class="btn btn-mint btn-sm nav-play" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <button class="hamb" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span><span></span></button>
+</div></div></header>
+
+<div class="mnav" id="mnav" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true"><div class="mnav-in">
+  <div class="mnav-head"><a class="brand" href="/"><img src="assets/img/logo.webp" alt="">QORPO</a>
+    <button class="mclose" type="button" aria-label="Close menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="mnav-grp">Games</div>
+  <nav class="mnav-links" aria-label="Games">
+    <a href="/#aneemate" style="--c1:var(--am1);--c2:#145f72">AneeMate<small>Now we scale</small></a>
+    <a href="/#onelife" style="--c1:var(--ol1);--c2:#5c130e">One Life<small>AI experiment</small></a>
+    
+    <a href="/#citizen" style="--c1:var(--cc1);--c2:var(--cc2)">Citizen Conflict<small>Built before AI</small></a>
+  </nav>
+  <div class="mnav-grp">$QORPO</div>
+  <nav class="mnav-links eco" aria-label="$QORPO">
+    <a href="/token" style="--c1:#8a6312;--c2:#3b2a08">Token<small>Buyback &amp; burn</small></a>
+    <a href="/staking" style="--c1:#17a58c;--c2:#0c4d45">Staking<small>Stake, earn points</small></a>
+    <a href="/spin" style="--c1:#2f6fd8;--c2:#173a7a">Spin<small>Daily free spins</small></a>
+    <a href="/leaderboard" style="--c1:#9a6ae0;--c2:#45287a">Leaderboard<small>Live ranks</small></a>
+  </nav>
+  <div class="mnav-sub">
+    <a class="chip" href="/live">Studio live</a>
+    <a class="chip" href="/bridge">Bridge</a>
+    <a class="chip" href="/about">About</a>
+    <a class="chip" href="/blog">Blog</a>
+  </div>
+  <a class="btn btn-mint" href="/token#buy"><img class="btn-ic" src="assets/img/logo.webp" alt="">Buy $QORPO</a>
+  <div class="msoc"><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a></div>
+</div></div>
+
+<main class="page-hero legal"><article class="wrap art"><div class="crumb"><a href="/blog">QORPO Blog</a> / AI Development</div><h1>AI-written Unreal Clamp code: check the bounds before the result</h1><div class="by"><i>Q</i><div><b>QORPO Studio</b><span>26 December 2026 · 4 min read</span></div></div><figure class="editorial-hero"><img src="/assets/blog/ai-unreal-clamp-ordered-bounds/hero-1280.webp" srcset="/assets/blog/ai-unreal-clamp-ordered-bounds/hero-640.webp 640w, /assets/blog/ai-unreal-clamp-ordered-bounds/hero-1280.webp 1280w" sizes="(max-width:860px) calc(100vw - 44px), 820px" width="1280" height="720" alt="QORPO armored character holding a cyan sphere between two boundary pillars in concept artwork" decoding="async" fetchpriority="high"><figcaption>Concept illustration created for this article, not a gameplay screenshot.</figcaption></figure><p>Before accepting an AI-written Unreal Clamp call, confirm what its minimum and maximum mean and whether the supplied values form a valid range. Then test values below, inside and above that range. A familiar function name does not validate the configuration passed into it.</p>
+<p>Epic&#x27;s FMath reference describes Clamp as constraining a value between inclusive bounds. That establishes the ordinary contract. It does not decide what your game should do when an editable configuration supplies the bounds in the wrong order.</p>
+<h2>Name the range in gameplay terms</h2>
+<p>Write a sentence before reviewing the expression: this value represents a camera distance, a resource count or a normalised fraction. The same numeric bounds can mean very different things.</p>
+<p>A fictional camera setting might allow a distance between 200 and 600 project units. A normalised progress value commonly uses zero and one. These are separate contracts; copying the second range into the first would still produce ordinary-looking code.</p>
+<p>Include the unit in the review note. If the bounds come from a settings asset, identify those fields rather than replacing them with convenient literals in the test. The configurable path is the path that must remain understandable.</p>
+<h2>Read the argument order aloud</h2>
+<p>For a call following the FMath Clamp contract, identify the value being constrained, the lower bound and the upper bound. Trace each argument to its source.</p>
+<p>Generated code can use a correct API with the wrong variables. A name such as MaximumDistance does not prove that the loaded value is larger than MinimumDistance. A later assignment or an incorrectly configured asset may reverse the relationship.</p>
+<p>Do not silently rewrite an invalid range as part of reviewing the result. First determine the intended authoring rule. Rejecting invalid configuration, reporting it or deliberately normalising an unordered pair are different product choices.</p>
+<h2>Use five ordinary inputs</h2>
+<p>For the synthetic interval from 2 to 6, test values 1, 2, 4, 6 and 7. The expected outputs under the ordinary inclusive contract are 2, 2, 4, 6 and 6.</p>
+<p>These cases cover both endpoints and the interior without depending on visual judgement. If a midpoint changes unexpectedly, investigate which value reached the function. If an endpoint changes, check whether another operation runs before or after the clamp.</p>
+<p>This is an illustrative arithmetic exercise, not a report of an Unreal project test. Run the corresponding checks in the actual project&#x27;s supported test environment before claiming its implementation passed.</p>
+<h2>Give invalid configuration its own test</h2>
+<p>Now deliberately configure the lower bound as 6 and the upper bound as 2. That case should test your validation policy, not be assigned an expected gameplay result by guesswork.</p>
+<p>Suppose a fictional settings panel requires an ordered interval. Its acceptance criterion could be that the configuration is rejected with a clear message before play. Another tool might intentionally accept two unordered endpoints and sort them. Either design needs explicit documentation.</p>
+<p>Do not claim that Clamp repairs this for you unless the exact implementation and its contract establish that behaviour. More importantly, do not allow an undocumented side effect to become your game&#x27;s authoring workflow.</p>
+<h2>A clamp is not a complete input validator</h2>
+<p>Finite range checks, missing values and units remain distinct concerns. A bound can be numerically ordered and still belong to the wrong measurement. A distance expressed in a different unit may be far outside the intended design.</p>
+<p>If data can be non-finite, define how that data is rejected or handled separately. Do not assign a comforting expected result to every malformed input just because a valid-range example worked.</p>
+<p>Our <a href="/ai-unreal-integer-division-progress-ratio">progress-ratio review</a> illustrates another boundary: a later float destination cannot restore a fraction already lost through integer division. Likewise, a later clamp cannot explain why the upstream value was wrong.</p>
+<h2>Review the operation after the clamp</h2>
+<p>Follow the returned value into its consumer. Does a later mapping expect the same range? Does a UI multiply a normalised value by one hundred for display? Is the constrained distance subsequently multiplied again?</p>
+<p>Record one end-to-end example with intermediate values. This makes the review useful even when the expression itself is short. It can reveal a repeated scale conversion or a second constraint that hides the first result.</p>
+<p>For adjacent questions, read <a href="/ai-unreal-map-range-clamped-review">range mapping with five inputs</a> and <a href="/review-ai-generated-game-code">AI-generated code review before shipping</a>. Keep the tests separate so each failure has a clear meaning.</p>
+<h2>Frequently asked questions</h2>
+<p><strong>Should I always swap reversed bounds?</strong> Only if accepting unordered endpoints is the deliberate contract. Otherwise repair or reject the invalid configuration at its source.</p>
+<p><strong>Is testing one value in the middle enough?</strong> It does not check inclusive endpoints or out-of-range behaviour.</p>
+<p><strong>Does this prove an AI tool is reliable?</strong> A passing case supports that specific implementation and input set. It is not evidence about every future output.</p>
+<p>Follow <a href="/live">QORPO&#x27;s development work</a> for studio context. Treat this exercise as a review method to run in your own project, not a claim of a newly adopted QORPO feature.</p>
+<h2>Source</h2>
+<p><a href="https://dev.epicgames.com/documentation/unreal-engine/API/Runtime/Core/FMath/Clamp">Epic&#x27;s FMath Clamp API reference</a>, checked 26 December 2026. The review procedure and synthetic interval examples are original explanatory material.</p><div class="cta"><a class="btn btn-mint" href="/live">Follow the studio</a><a class="btn btn-ghost" href="/token">Explore token utility</a></div><section class="related" aria-label="Related articles"><h2>Continue reading</h2><p><a href="/aneemate-web-stat-calculation-input-trace">AneeMate web stats: trace the inputs before comparing the bars</a></p><p><a href="/unreal-camera-shake-overlap-review">Unreal camera shake: compare one trigger with two overlapping triggers</a></p><p><a href="/blog">All QORPO articles</a></p></section></article></main>
+<footer><div class="wrap"><section class="bd-band" data-blog-discovery="qorpo" aria-label="QORPO blog and latest articles"><div class="bd-intro"><span class="bd-eyebrow">The QORPO blog</span><h2>Inside the studio. Beyond the headlines.</h2><p>AI game development, player economies and what we are building.</p><a class="bd-blog-link" href="/blog">Explore QORPO blog</a></div><div class="bd-posts"><a class="bd-card" href="/web3-gaming-ai-development-costs"><img src="/assets/blog/web3-gaming-ai-development-costs/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Web3 gaming gets another chance as AI changes development</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/epic-games-ai-first-tim-sweeney"><img src="/assets/blog/epic-games-ai-first-tim-sweeney/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Epic&#x27;s AI-first shift: what Tim Sweeney actually said</span><span class="bd-card-cta">Read article</span></a><a class="bd-card" href="/qorpo-ai-game-studio-token-utility"><img src="/assets/blog/qorpo-ai-game-studio-token-utility/hero-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async"><span class="bd-card-title">Inside QORPO&#x27;s AI game studio and optional token economy</span><span class="bd-card-cta">Read article</span></a></div></section>
+  <div class="fgrid">
+    <div><a class="brand" href="/" style="margin-bottom:14px"><img src="assets/img/logo.webp" alt="">QORPO</a><p style="max-width:34ch;margin:0">An independent game studio. Every game we ship feeds one token: $QORPO.</p></div>
+    <div><h5>Games</h5><a href="/#aneemate">AneeMate</a><a href="/#onelife">One Life</a><a href="/#citizen">Citizen Conflict</a></div>
+    <div><h5>$QORPO</h5><a href="/token">Token</a><a href="/token#engine">Buyback &amp; burn</a><a href="/staking">Staking</a><a href="/spin">Spin</a><a href="/leaderboard">Leaderboard</a><a href="/claim">Investor claim</a><a href="/bridge">Bridge</a></div>
+    <div><h5>Markets</h5><a href="https://www.mexc.com/exchange/QORPO_USDT" target="_blank" rel="noopener">MEXC</a><a href="https://www.kucoin.com/trade/QORPO-USDT" target="_blank" rel="noopener">KuCoin</a><a href="https://www.gate.com/trade/QORPO_USDT" target="_blank" rel="noopener">Gate</a><a href="https://www.coingecko.com/en/coins/qorpo-world" target="_blank" rel="noopener">CoinGecko</a><a href="https://coinmarketcap.com/currencies/qorpo/" target="_blank" rel="noopener">CoinMarketCap</a><a href="https://etherscan.io/token/0x22514ffb0d7232a56f0c24090e7b68f179faa940" target="_blank" rel="noopener">Etherscan</a></div>
+    <div><h5>Follow</h5><a href="https://x.com/QORPOworld" target="_blank" rel="noopener">X @QORPOworld</a><a href="https://x.com/playaneemate" target="_blank" rel="noopener">X @playaneemate</a><a href="https://x.com/playOLLgame" target="_blank" rel="noopener">X @playOLLgame</a><a href="https://x.com/RastislavBakala" target="_blank" rel="noopener">X @RastislavBakala</a><a href="/live">Studio live</a><a href="/about">About</a><a href="/what-is-qorpo">What is QORPO</a><a href="/how-to-buy-qorpo">How to buy</a><a href="/blog">Blog</a></div>
+  </div>
+  <div class="fbot"><span>© 2026 QORPO · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="mailto:hello@qorpo.world">hello@qorpo.world</a></span><span>$QORPO · 0x22514ffb0d7232a56f0c24090e7b68f179faa940</span></div>
+</div></footer>
+
+<script src="assets/ui.js"></script>
+<script src="/assets/blog-discovery.js?v=1" defer></script></body>
+</html>
